@@ -1,0 +1,5 @@
+grade.jsonl: 625/700 = 89.3% correct, 8 hit max_tokens, 0 loops
+    gsm8k    196/200 =  98.0%   capped 0   loops 0
+    math500  129/150 =  86.0%   capped 3   loops 0
+    mmlu     174/200 =  87.0%   capped 5   loops 0
+    csqa     126/150 =  84.0%   capped 0   loops 0

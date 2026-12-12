@@ -1,0 +1,9 @@
+##### d2 21:44:34: --no-enforce-eager --compilation-config {"mode":0,"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1,2,3,4,6,8,9,12,15,18,21,24,27,30]} --kv-cache-dtype nvfp4 --attention-config.indexer_kv_dtype fp8 --max-num-batched-tokens 8192 --enable-prefix-caching --prefix-match-unit 64 --speculative-config {"method":"mtp","model":"/models/qwen4-35b-a3b-mtp1208-w4a16-g128","num_speculative_tokens":2} --gpu-memory-utilization 0.97 --mamba-ssm-cache-dtype bfloat16 --cpu-offload-gb 2 --cpu-offload-params embed_tokens
+first request after load: 259.2 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 5.3s, summed 114.0 t/s, per-stream decode after first byte 117.1-117.1 t/s, ttft 0.14s
+streams 4: 2400 tok, wall 7.6s, summed 317.1 t/s, per-stream decode after first byte 83.0-87.8 t/s, ttft 0.34s
+streams 10: 6000 tok, wall 11.1s, summed 542.6 t/s, per-stream decode after first byte 55.8-59.1 t/s, ttft 0.31s
+(EngineCore pid=6696) INFO 12-11 21:48:46 [model_runner.py:465] Model loading took 20.21 GiB memory and 90.700659 seconds
+(EngineCore pid=6696) INFO 12-11 21:48:52 [gpu_worker.py:878] Available KV cache memory: 8.26 GiB
+(EngineCore pid=6696) INFO 12-11 21:48:52 [kv_cache_utils.py:1218] XPU KV cache size: 1,040,440 tokens, Maximum concurrency for 131,072 tokens per request: 7.94x
+(EngineCore pid=6696) INFO 12-11 21:48:57 [gpu_worker.py:1249] Free memory on device (31.5/31.89 GiB) on startup. Desired GPU memory utilization is (0.97, 30.93 GiB). Actual usage is 21.38 GiB for consumed memory (weights + non-torch), 1.3 GiB for peak activation, and 0.05 GiB for CUDAGraph memory. Replace gpu_memory_utilization

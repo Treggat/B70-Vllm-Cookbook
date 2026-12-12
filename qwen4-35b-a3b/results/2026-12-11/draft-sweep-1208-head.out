@@ -1,0 +1,30 @@
+##### K=1
+first request after load: 257.3 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 6.3s, summed 95.1 t/s, per-stream decode after first byte 97.2-97.2 t/s, ttft 0.14s
+streams 4: 2400 tok, wall 8.7s, summed 274.7 t/s, per-stream decode after first byte 71.3-72.1 t/s, ttft 0.32s
+streams 10: 6000 tok, wall 12.1s, summed 495.2 t/s, per-stream decode after first byte 50.8-51.7 t/s, ttft 0.30s
+(EngineCore pid=5943) INFO 12-11 21:31:55 [kv_cache_utils.py:1218] XPU KV cache size: 1,054,860 tokens, Maximum concurrency for 131,072 tokens per request: 8.05x
+streams 1: 600 tok, wall 6.3s, summed 95.0 t/s, per-stream decode after first byte 97.2-97.2 t/s, ttft 0.14s
+streams 4: 2400 tok, wall 8.5s, summed 281.8 t/s, per-stream decode after first byte 72.5-73.7 t/s, ttft 0.24s
+streams 10: 6000 tok, wall 12.0s, summed 498.1 t/s, per-stream decode after first byte 50.9-52.1 t/s, ttft 0.25s
+drafts_total 9496.0;accepted_tokens_per_pos_total pos0 8544.0;
+##### K=2
+first request after load: 252.2 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 5.4s, summed 110.5 t/s, per-stream decode after first byte 113.6-113.6 t/s, ttft 0.15s
+streams 4: 2400 tok, wall 7.6s, summed 314.3 t/s, per-stream decode after first byte 82.3-87.2 t/s, ttft 0.35s
+streams 10: 6000 tok, wall 11.2s, summed 533.5 t/s, per-stream decode after first byte 54.9-57.3 t/s, ttft 0.31s
+(EngineCore pid=6194) INFO 12-11 21:37:15 [kv_cache_utils.py:1218] XPU KV cache size: 999,762 tokens, Maximum concurrency for 131,072 tokens per request: 7.63x
+streams 1: 600 tok, wall 5.5s, summed 109.6 t/s, per-stream decode after first byte 112.4-112.4 t/s, ttft 0.13s
+streams 4: 2400 tok, wall 7.2s, summed 333.8 t/s, per-stream decode after first byte 86.5-90.3 t/s, ttft 0.25s
+streams 10: 6000 tok, wall 11.0s, summed 547.0 t/s, per-stream decode after first byte 55.9-61.3 t/s, ttft 0.24s
+drafts_total 6832.0;accepted_tokens_per_pos_total pos0 6012.0;accepted_tokens_per_pos_total pos1 5209.0;
+##### K=3
+first request after load: 274.2 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 5.0s, summed 120.9 t/s, per-stream decode after first byte 124.4-124.4 t/s, ttft 0.14s
+streams 4: 2400 tok, wall 7.3s, summed 328.3 t/s, per-stream decode after first byte 86.0-89.9 t/s, ttft 0.34s
+streams 10: 6000 tok, wall 11.5s, summed 522.0 t/s, per-stream decode after first byte 53.6-57.3 t/s, ttft 0.30s
+(EngineCore pid=6445) INFO 12-11 21:42:53 [kv_cache_utils.py:1218] XPU KV cache size: 960,037 tokens, Maximum concurrency for 131,072 tokens per request: 7.32x
+streams 1: 600 tok, wall 4.9s, summed 123.2 t/s, per-stream decode after first byte 126.9-126.9 t/s, ttft 0.14s
+streams 4: 2400 tok, wall 7.1s, summed 339.3 t/s, per-stream decode after first byte 87.8-96.3 t/s, ttft 0.24s
+streams 10: 6000 tok, wall 11.5s, summed 522.1 t/s, per-stream decode after first byte 53.4-62.3 t/s, ttft 0.25s
+drafts_total 5551.0;accepted_tokens_per_pos_total pos0 4864.0;accepted_tokens_per_pos_total pos1 4137.0;accepted_tokens_per_pos_total pos2 3505.0;

@@ -1,0 +1,9 @@
+##### a3 18:51:56: --no-enforce-eager --compilation-config {"mode":0,"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1,2,4,6,8,10,12,14,16,18,20]} --kv-cache-dtype nvfp4 --attention-config.indexer_kv_dtype fp8 --max-num-batched-tokens 8192 --enable-prefix-caching --prefix-match-unit 64 --speculative-config {"method":"mtp","num_speculative_tokens":1} --gpu-memory-utilization 0.96 --mamba-ssm-cache-dtype bfloat16
+first request after load: 262.3 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 7.0s, summed 85.7 t/s, per-stream decode after first byte 87.6-87.6 t/s, ttft 0.15s
+streams 4: 2400 tok, wall 9.7s, summed 246.4 t/s, per-stream decode after first byte 63.9-64.7 t/s, ttft 0.34s
+streams 10: 6000 tok, wall 13.9s, summed 433.1 t/s, per-stream decode after first byte 44.3-45.4 t/s, ttft 0.32s
+(EngineCore pid=2965) INFO 12-11 18:55:47 [model_runner.py:465] Model loading took 22.74 GiB memory and 80.429370 seconds
+(EngineCore pid=2965) INFO 12-11 18:56:06 [gpu_worker.py:878] Available KV cache memory: 5.5 GiB
+(EngineCore pid=2965) INFO 12-11 18:56:06 [kv_cache_utils.py:1218] XPU KV cache size: 727,180 tokens, Maximum concurrency for 131,072 tokens per request: 5.55x
+(EngineCore pid=2965) INFO 12-11 18:56:21 [gpu_worker.py:1249] Free memory on device (31.5/31.89 GiB) on startup. Desired GPU memory utilization is (0.96, 30.62 GiB). Actual usage is 23.84 GiB for consumed memory (weights + non-torch), 1.28 GiB for peak activation, and 0.04 GiB for CUDAGraph memory. Replace gpu_memory_utilizatio

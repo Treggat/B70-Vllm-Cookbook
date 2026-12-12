@@ -1,0 +1,55 @@
+##### K=2 sizes=[1,2,3,4,6,8,9,12,15,18,21,24,27,30] 17:55:49
+first request after load: 268.3 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 6.1s, summed 97.7 t/s, per-stream decode after first byte 100.1-100.1 t/s, ttft 0.15s
+streams 4: 2400 tok, wall 9.1s, summed 262.4 t/s, per-stream decode after first byte 68.3-70.9 t/s, ttft 0.36s
+streams 8: 4800 tok, wall 13.1s, summed 365.3 t/s, per-stream decode after first byte 47.0-49.5 t/s, ttft 0.37s
+streams 10: 6000 tok, wall 14.3s, summed 419.0 t/s, per-stream decode after first byte 42.8-44.4 t/s, ttft 0.30s
+(EngineCore pid=915) INFO 12-11 17:50:24 [model_runner.py:465] Model loading took 22.67 GiB memory and 139.999717 seconds
+(EngineCore pid=915) INFO 12-11 17:51:05 [kv_cache_utils.py:1218] XPU KV cache size: 606,208 tokens, Maximum concurrency for 131,072 tokens per request: 4.62x
+(EngineCore pid=1193) INFO 12-11 18:00:09 [model_runner.py:465] Model loading took 22.74 GiB memory and 106.049268 seconds
+(EngineCore pid=1193) INFO 12-11 18:00:16 [kv_cache_utils.py:1218] XPU KV cache size: 474,423 tokens, Maximum concurrency for 131,072 tokens per request: 3.62x
+vllm:spec_decode_num_drafts_total 5568.0;vllm:spec_decode_num_accepted_tokens_total 8277.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 5063.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos1 3214.0;
+##### K=1 sizes=[1,2,4,6,8,10,12,14,16,18,20] 18:01:15
+first request after load: 360.7 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 6.9s, summed 87.5 t/s, per-stream decode after first byte 89.5-89.5 t/s, ttft 0.15s
+streams 4: 2400 tok, wall 10.5s, summed 228.1 t/s, per-stream decode after first byte 64.4-65.3 t/s, ttft 1.20s
+streams 8: 4800 tok, wall 12.4s, summed 386.6 t/s, per-stream decode after first byte 49.7-51.5 t/s, ttft 0.35s
+streams 10: 6000 tok, wall 13.9s, summed 430.7 t/s, per-stream decode after first byte 44.0-45.0 t/s, ttft 0.29s
+(EngineCore pid=1193) INFO 12-11 18:00:09 [model_runner.py:465] Model loading took 22.74 GiB memory and 106.049268 seconds
+(EngineCore pid=1193) INFO 12-11 18:00:16 [kv_cache_utils.py:1218] XPU KV cache size: 474,423 tokens, Maximum concurrency for 131,072 tokens per request: 3.62x
+(EngineCore pid=1430) INFO 12-11 18:06:43 [model_runner.py:465] Model loading took 22.74 GiB memory and 90.652229 seconds
+(EngineCore pid=1430) INFO 12-11 18:07:04 [kv_cache_utils.py:1218] XPU KV cache size: 512,372 tokens, Maximum concurrency for 131,072 tokens per request: 3.91x
+vllm:spec_decode_num_drafts_total 7235.0;vllm:spec_decode_num_accepted_tokens_total 6601.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 6601.0;
+##### K=3 sizes=[1,2,4,8,12,16,20,24,28,32,36,40] 18:08:14
+first request after load: 256.3 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 6.6s, summed 91.2 t/s, per-stream decode after first byte 93.3-93.3 t/s, ttft 0.15s
+streams 4: 2400 tok, wall 10.8s, summed 223.2 t/s, per-stream decode after first byte 60.5-63.6 t/s, ttft 0.84s
+streams 8: 4800 tok, wall 14.5s, summed 330.3 t/s, per-stream decode after first byte 42.3-47.8 t/s, ttft 0.36s
+streams 10: 6000 tok, wall 16.5s, summed 362.8 t/s, per-stream decode after first byte 36.9-39.5 t/s, ttft 0.30s
+(EngineCore pid=1430) INFO 12-11 18:06:43 [model_runner.py:465] Model loading took 22.74 GiB memory and 90.652229 seconds
+(EngineCore pid=1430) INFO 12-11 18:07:04 [kv_cache_utils.py:1218] XPU KV cache size: 512,372 tokens, Maximum concurrency for 131,072 tokens per request: 3.91x
+(EngineCore pid=1668) INFO 12-11 18:12:14 [model_runner.py:465] Model loading took 22.74 GiB memory and 82.742061 seconds
+(EngineCore pid=1668) INFO 12-11 18:12:29 [kv_cache_utils.py:1218] XPU KV cache size: 445,377 tokens, Maximum concurrency for 131,072 tokens per request: 3.40x
+vllm:spec_decode_num_drafts_total 5087.0;vllm:spec_decode_num_accepted_tokens_total 8760.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 4554.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos1 2870.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos2 1336.0;
+##### K=5 sizes=[1,2,4,6,8,12,18,24,30,36,42,48,54,60] 18:13:34
+first request after load: 258.5 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 7.4s, summed 81.1 t/s, per-stream decode after first byte 83.1-83.1 t/s, ttft 0.17s
+streams 4: 2400 tok, wall 13.1s, summed 182.8 t/s, per-stream decode after first byte 48.8-53.8 t/s, ttft 0.85s
+streams 8: 4800 tok, wall 20.2s, summed 237.8 t/s, per-stream decode after first byte 30.3-33.2 t/s, ttft 0.38s
+streams 10: 6000 tok, wall 27.6s, summed 217.5 t/s, per-stream decode after first byte 31.5-62.6 t/s, ttft 18.00s
+(EngineCore pid=1668) INFO 12-11 18:12:14 [model_runner.py:465] Model loading took 22.74 GiB memory and 82.742061 seconds
+(EngineCore pid=1668) INFO 12-11 18:12:29 [kv_cache_utils.py:1218] XPU KV cache size: 445,377 tokens, Maximum concurrency for 131,072 tokens per request: 3.40x
+(EngineCore pid=1905) INFO 12-11 18:17:31 [model_runner.py:465] Model loading took 22.74 GiB memory and 83.050954 seconds
+(EngineCore pid=1905) INFO 12-11 18:17:49 [kv_cache_utils.py:1218] XPU KV cache size: 395,599 tokens, Maximum concurrency for 131,072 tokens per request: 3.02x
+vllm:spec_decode_num_drafts_total 4914.0;vllm:spec_decode_num_accepted_tokens_total 8938.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 4437.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos1 2773.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos2 1239.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos3 386.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos4 103.0;
+##### K=10 sizes=[1,2,4,8,11,22,33,44,55,66,77,88,99,110] 18:19:15
+first request after load: 278.8 s (includes the model load and graph capture)
+streams 1: 600 tok, wall 10.7s, summed 55.9 t/s, per-stream decode after first byte 56.8-56.8 t/s, ttft 0.18s
+streams 4: 2400 tok, wall 21.0s, summed 114.3 t/s, per-stream decode after first byte 30.1-32.5 t/s, ttft 1.08s
+streams 8: 4800 tok, wall 39.8s, summed 120.6 t/s, per-stream decode after first byte 29.6-32.8 t/s, ttft 20.80s
+streams 10: 6000 tok, wall 52.7s, summed 113.8 t/s, per-stream decode after first byte 30.9-44.0 t/s, ttft 38.40s
+(EngineCore pid=1905) INFO 12-11 18:17:31 [model_runner.py:465] Model loading took 22.74 GiB memory and 83.050954 seconds
+(EngineCore pid=1905) INFO 12-11 18:17:49 [kv_cache_utils.py:1218] XPU KV cache size: 395,599 tokens, Maximum concurrency for 131,072 tokens per request: 3.02x
+(EngineCore pid=2142) INFO 12-11 18:23:11 [model_runner.py:465] Model loading took 22.74 GiB memory and 82.318288 seconds
+(EngineCore pid=2142) INFO 12-11 18:23:45 [kv_cache_utils.py:1218] XPU KV cache size: 292,984 tokens, Maximum concurrency for 131,072 tokens per request: 2.24x
+vllm:spec_decode_num_drafts_total 4871.0;vllm:spec_decode_num_accepted_tokens_total 8979.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 4372.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos1 2761.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos2 1288.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos3 406.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos4 106.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos5 36.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos6 9.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos7 1.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos8 0.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos9 0.0;
