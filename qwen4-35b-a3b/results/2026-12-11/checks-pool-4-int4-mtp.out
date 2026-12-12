@@ -1,0 +1,9 @@
+SANITY 40/40 think=False workers=10
+SANITY 24/24 think=True workers=10
+TOTAL qwen4 {}: sessions 10, turns 53, calls 51, bad_name 0, ctrl_leak 0, bad_json 0, http_err 0, bang 0, done 8
+cold read x4: prompt 43145-54251 tok, cached 0, ttft 25.8-80.5s, decode after first byte 3.0-62.1 t/s per stream, summed 77, wall 83s, errors 0
+next turn (cached prefix + new tail) x4: prompt 43296-54446 tok, cached 51520, ttft 0.4-0.5s, decode after first byte 60.7-65.0 t/s per stream, summed 252, wall 7s, errors 0
+cold read x10: prompt 42007-48154 tok, cached 0, ttft 21.9-267.2s, decode after first byte 0.6-43.9 t/s per stream, summed 62, wall 272s, errors 0
+next turn (cached prefix + new tail) x10: prompt 42227-48351 tok, cached 46080, ttft 0.7-1.1s, decode after first byte 37.8-42.9 t/s per stream, summed 411, wall 11s, errors 0
+cold read x10: prompt 78051-94693 tok, cached 0, ttft 41.2-389.6s, decode after first byte 0.5-50.6 t/s per stream, summed 63, wall 393s, errors 0
+next turn (cached prefix + new tail) x10: prompt 78250-94897 tok, cached 94656, ttft 0.9-1.4s, decode after first byte 32.9-42.5 t/s per stream, summed 379, wall 11s, errors 0

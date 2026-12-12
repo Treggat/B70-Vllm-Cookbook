@@ -1,0 +1,10 @@
+B70_PLE_MMAP=1 (n-gram rows read through memory maps), MTP-1, 1M pool, 2026-12-11. The host file cache had just been
+flushed by the pinned-RAM run, so the first pass is cold; the later passes are the same loaded server warming up.
+streams 1: 600 tok, wall 14.3s, summed 42.1 t/s, per-stream decode after first byte 42.5-42.5 t/s, ttft 0.14s
+streams 4: 2400 tok, wall 23.8s, summed 100.9 t/s, per-stream decode after first byte 25.7-26.0 t/s, ttft 0.43s
+streams 10: 6000 tok, wall 35.6s, summed 168.7 t/s, per-stream decode after first byte 17.1-17.4 t/s, ttft 0.46s
+streams 1: 600 tok, wall 9.2s, summed 64.9 t/s, per-stream decode after first byte 65.9-65.9 t/s, ttft 0.14s
+streams 10: 6000 tok, wall 29.2s, summed 205.3 t/s, per-stream decode after first byte 20.8-21.3 t/s, ttft 0.32s
+streams 1: 600 tok, wall 7.7s, summed 77.4 t/s, per-stream decode after first byte 78.7-78.7 t/s, ttft 0.12s
+streams 10: 6000 tok, wall 26.8s, summed 224.0 t/s, per-stream decode after first byte 22.6-23.4 t/s, ttft 0.28s
+streams 4: 2400 tok, wall 12.2s, summed 197.3 t/s, per-stream decode after first byte 50.3-51.9 t/s, ttft 0.23s

@@ -1,0 +1,12 @@
+SANITY 40/40 think=False workers=10
+SANITY 24/24 think=True workers=10
+TOTAL qwen4 {}: sessions 10, turns 52, calls 52, bad_name 0, ctrl_leak 0, bad_json 0, http_err 0, bang 0, done 8
+cold read x4: prompt 44834-53335 tok, cached 0, ttft 20.1-73.0s, decode after first byte 3.1-68.3 t/s per stream, summed 83, wall 75s, errors 0
+next turn (cached prefix + new tail) x4: prompt 45037-53491 tok, cached 52992, ttft 0.3-0.4s, decode after first byte 66.3-77.8 t/s per stream, summed 294, wall 6s, errors 0
+cold read x10: prompt 42417-47395 tok, cached 0, ttft 23.4-246.1s, decode after first byte 0.7-51.4 t/s per stream, summed 70, wall 250s, errors 0
+next turn (cached prefix + new tail) x10: prompt 42622-47555 tok, cached 46464, ttft 0.5-0.9s, decode after first byte 40.6-48.1 t/s per stream, summed 447, wall 10s, errors 0
+cold read x10: prompt 78730-94675 tok, cached 0, ttft 31.7-320.1s, decode after first byte 0.7-57.9 t/s per stream, summed 71, wall 323s, errors 0
+next turn (cached prefix + new tail) x10: prompt 78910-94837 tok, cached 94656, ttft 0.5-0.9s, decode after first byte 39.0-44.6 t/s per stream, summed 422, wall 10s, errors 0
+streams 1: 600 tok, wall 5.2s, summed 115.3 t/s, per-stream decode after first byte 118.9-118.9 t/s, ttft 0.16s
+streams 4: 2400 tok, wall 7.8s, summed 309.4 t/s, per-stream decode after first byte 79.8-83.6 t/s, ttft 0.24s
+streams 10: 6000 tok, wall 11.7s, summed 514.0 t/s, per-stream decode after first byte 52.8-57.8 t/s, ttft 0.31s

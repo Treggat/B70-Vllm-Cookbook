@@ -1,0 +1,28 @@
+py-spy 200 Hz, 15 s, on the engine process, config pool-4-int4-mtp (MTP-1, n-gram table on disk, no row cache).
+Share of all samples, inclusive. The engine's main thread sat at 85-95% of one host core at 1 and at 10 streams.
+
+1 stream (2,927 samples)
+ 62.1%  GPUModelRunner.execute_model
+ 31.8%    Qwen4ExpModelState.prepare_inputs  (n-gram rows for the next step)
+ 27.6%      stage_host_rows
+ 13.0%        copy_ids_to_host               (blocks until the GPU has the sampled tokens)
+ 13.2%        stage_rows
+  9.2%          _gather_host_rows
+  8.0%            _read_rows                 (one preadv per row from the table files)
+ 20.1%    MambaHybridModelState.prepare_attn (attention metadata)
+ 13.5%      Triton kernel launches from Python
+ 30.7%  GPUModelRunner.sample_tokens
+ 16.8%    RejectionSampler.__call__          (verify; blocks on the target forward)
+ 10.0%    apply_top_k_top_p_pytorch          (the Triton top-k/top-p kernel is not enabled on XPU)
+  4.4%    speculator propose
+
+10 streams (2,515 samples)
+ 75.6%  GPUModelRunner.execute_model
+ 59.7%    Qwen4ExpModelState.prepare_inputs
+ 33.2%        copy_ids_to_host
+ 24.3%        stage_rows
+ 21.7%            _read_rows
+ 10.5%    MambaHybridModelState.prepare_attn
+ 17.2%  GPUModelRunner.sample_tokens
+ 10.2%    RejectionSampler.__call__
+  5.5%    apply_top_k_top_p_pytorch

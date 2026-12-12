@@ -1,0 +1,11 @@
+MTP-2 (shipped head), stock flags, graph sizes [1,2,4,8,12,16,20,24,32], --max-num-seqs 10, 2026-12-11.
+10 streams are 30 rows per step; the 32 graph is not captured (sizes are capped at 30), so that batch runs eager.
+streams 1: 600 tok, wall 8.0s, summed 75.0 t/s, per-stream decode after first byte 78.6-78.6 t/s, ttft 0.37s
+streams 4: 2400 tok, wall 9.1s, summed 264.1 t/s, per-stream decode after first byte 67.1-70.1 t/s, ttft 0.14s
+streams 10: 6000 tok, wall 29.7s, summed 202.0 t/s, per-stream decode after first byte 20.5-21.1 t/s, ttft 0.42s
+streams 5: 2000 tok, wall 7.2s, summed 279.1 t/s, per-stream decode after first byte 58.8-64.4 t/s, ttft 0.36s
+streams 6: 2400 tok, wall 7.4s, summed 325.7 t/s, per-stream decode after first byte 56.4-59.6 t/s, ttft 0.28s
+streams 8: 3200 tok, wall 8.4s, summed 381.5 t/s, per-stream decode after first byte 49.4-52.4 t/s, ttft 0.30s
+streams 10: 4000 tok, wall 19.4s, summed 206.3 t/s, per-stream decode after first byte 21.0-21.7 t/s, ttft 0.38s
+streams 2: 800 tok, wall 5.1s, summed 158.2 t/s, per-stream decode after first byte 81.9-91.0 t/s, ttft 0.17s
+With sizes that are multiples of 3 up to 30 (draft-sweep-stock.out, K=2): 419.0 t/s at 10 streams.

@@ -1,0 +1,10 @@
+One-hour 16-way soak against the 10-slot server, config final-mtp2-1208-util097, 2026-12-11 10:03 PM to 11:03 PM.
+10 chat workers (max 4,000 tokens), 2 long-read workers (30-60k tokens with a needle), looping multi-turn tool sessions.
+10:13 PM {'chat': 24, 'long': 28, 'flow_runs': 1, 'flow_problems': 0, 'errors': 0, 'bang': 0, 'needle_miss': 0, 'length': 0}
+10:23 PM {'chat': 55, 'long': 65, 'flow_runs': 3, 'flow_problems': 0, 'errors': 0, 'bang': 0, 'needle_miss': 0, 'length': 6}
+10:33 PM {'chat': 90, 'long': 103, 'flow_runs': 5, 'flow_problems': 0, 'errors': 0, 'bang': 0, 'needle_miss': 0, 'length': 11}
+10:43 PM {'chat': 111, 'long': 128, 'flow_runs': 7, 'flow_problems': 5, 'errors': 12, 'bang': 0, 'needle_miss': 0, 'length': 16}
+10:53 PM {'chat': 131, 'long': 152, 'flow_runs': 8, 'flow_problems': 5, 'errors': 12, 'bang': 0, 'needle_miss': 0, 'length': 17}
+11:03 PM {'chat': 166, 'long': 187, 'flow_runs': 9, 'flow_problems': 5, 'errors': 12, 'bang': 0, 'needle_miss': 0, 'length': 24}
+The 12 errors and 5 flow problems are one event: the engine process died at 10:40 PM (EngineDeadError) and the
+launcher restarted the server in about 4 minutes. The engine's own trace was lost, so the cause is unknown.
