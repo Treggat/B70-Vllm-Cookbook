@@ -2,6 +2,11 @@
 
 [← B70 vLLM Cookbook](../README.md)
 
+**We no longer run this setup.** [Nemotron 3.5 Lightning](../nemotron-3.5-lightning/README.md) took the many-agents seat
+back on 2026-12-13. The same checkpoint still runs as our [main-agent seat](../qwen4-35b-a3b-vision/README.md), and
+that recipe and the Nemotron one use the engine build described here. The page is kept as it is and is no longer
+updated.
+
 A recipe for serving Alibaba's **Qwen4-35B-A3B** (a multimodal MoE with about 3B active parameters, a hybrid of
 Gated DeltaNet and sparse attention, and a 20B-parameter n-gram embedding table) on **one Arc Pro B70 (32 GB)**, at
 **10 concurrent streams with 100k tokens of context each**.
