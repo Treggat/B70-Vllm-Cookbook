@@ -1,0 +1,59 @@
+{
+ "runs": [
+  "2026-11-26 07:07 PM"
+ ],
+ "grade": {
+  "overall_pct": 85.7,
+  "correct": "600/700",
+  "capped": 17,
+  "loops": 0,
+  "per_task": {
+   "gsm8k": "190/200",
+   "math500": "120/150",
+   "mmlu": "165/200",
+   "csqa": "125/150"
+  }
+ },
+ "loops": {
+  "loops": 0,
+  "of": 200,
+  "capped": 14
+ },
+ "flow": {
+  "runs": 2,
+  "faults": 0,
+  "calls": 247,
+  "unfinished": 27,
+  "totals": [
+   {
+    "sessions": 16,
+    "turns": 126,
+    "calls": 129,
+    "done": 1,
+    "unfinished": 15,
+    "bad_name": 0,
+    "bad_json": 0,
+    "http_err": 0,
+    "bang": 0,
+    "markup_leak": 0,
+    "ctrl_leak": 0
+   },
+   {
+    "sessions": 16,
+    "turns": 117,
+    "calls": 118,
+    "done": 4,
+    "unfinished": 12,
+    "bad_name": 0,
+    "bad_json": 0,
+    "http_err": 0,
+    "bang": 0,
+    "markup_leak": 0,
+    "ctrl_leak": 0
+   }
+  ]
+ },
+ "ptc": {
+  "score": "40/72"
+ }
+}

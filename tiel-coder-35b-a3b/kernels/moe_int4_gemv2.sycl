@@ -1,0 +1,745 @@
+// b70_moe2::gemv: int4 MoE expert GEMV / skinny GEMM for decode steps of any size on the Arc Pro B70 (2026-11-27).
+// Variants 0-7 are the scalar path, 20-27 and 40-72 the XMX (DPAS) paths, 100 a no-math bandwidth probe.
+// The recipe uses variant 1 (scalar) up to 32 rows and variant 63 (XMX, 2D block loads, split-K, expert list) up to 64.
+// Same layout and op contract as moe_int4_gemv.sycl (riceharvest b70_moe::gemv), registered as b70_moe2::gemv:
+//   A [rows, K] bf16 sorted by expert, B [E, N, K/2] int8 (two's-complement int4, element 2j = low nibble of byte j),
+//   S [E, N, K/G] bf16 per-group scale, rows [E] int32, D [rows, N] bf16.
+// vs v1: (1) each weight is dequantized once per row-chunk and reused for every row of the expert; (2) the row-chunk
+// (1/2/4/8) is picked on the device from that expert's own row count (graph-safe); (3) weights come in with subgroup
+// block loads (striped: lane l gets words l, l+16, ...), the next K step is prefetched, and each subgroup walks CT
+// column tiles so there are fewer work-groups (each pays the expert scan once).
+#include <sycl/sycl.hpp>
+#include <sycl/ext/intel/experimental/grf_size_properties.hpp>
+#include <sycl/ext/oneapi/experimental/group_load_store.hpp>
+#include <algorithm>
+#include <torch/extension.h>
+#include <c10/xpu/XPUStream.h>
+
+namespace {
+constexpr int SG = 16;
+using bf16 = sycl::ext::oneapi::bfloat16;
+namespace syclex = sycl::ext::oneapi::experimental;
+namespace intelex = sycl::ext::intel::experimental;
+
+template <int KB>
+inline sycl::vec<uint32_t, KB> blk(sycl::sub_group sg, const uint32_t* p) {
+  sycl::vec<uint32_t, KB> v;
+  syclex::group_load(sg, p, v, syclex::properties{syclex::data_placement_striped, syclex::full_group});
+  return v;
+}
+
+// ---- XMX (DPAS) path, variants 20+ ----
+// cl_intel_subgroup_matrix_multiply_accumulate builtins (declared the way sycl-tla does). Sub-group 16, bf16, K=16:
+// a = A[m][k = lane] per row m, b = 8 dwords of column n = lane (dword i = B[2i][n] | B[2i+1][n] << 16), c = C[m][n].
+}  // namespace (the builtins need external linkage)
+#if defined(__SYCL_DEVICE_ONLY__)
+typedef short b70_s2 __attribute__((ext_vector_type(2)));
+typedef short b70_s4 __attribute__((ext_vector_type(4)));
+typedef short b70_s8 __attribute__((ext_vector_type(8)));
+typedef int b70_i8 __attribute__((ext_vector_type(8)));
+typedef float b70_f2 __attribute__((ext_vector_type(2)));
+typedef float b70_f4 __attribute__((ext_vector_type(4)));
+typedef float b70_f8 __attribute__((ext_vector_type(8)));
+#else  // host pass (g++): stand-in types, never executed
+template <typename T, int N> struct b70_hv { T v[N]; T& operator[](int i) { return v[i]; } const T& operator[](int i) const { return v[i]; } };
+using b70_s2 = b70_hv<short, 2>; using b70_s4 = b70_hv<short, 4>; using b70_s8 = b70_hv<short, 8>;
+using b70_i8 = b70_hv<int, 8>; using b70_f2 = b70_hv<float, 2>; using b70_f4 = b70_hv<float, 4>; using b70_f8 = b70_hv<float, 8>;
+#endif
+#if defined(__SYCL_DEVICE_ONLY__)
+SYCL_EXTERNAL float intel_sub_group_bf16_bf16_matrix_mad_k16(short a, b70_i8 b, float acc);
+SYCL_EXTERNAL b70_f2 intel_sub_group_bf16_bf16_matrix_mad_k16(b70_s2 a, b70_i8 b, b70_f2 acc);
+SYCL_EXTERNAL b70_f4 intel_sub_group_bf16_bf16_matrix_mad_k16(b70_s4 a, b70_i8 b, b70_f4 acc);
+SYCL_EXTERNAL b70_f8 intel_sub_group_bf16_bf16_matrix_mad_k16(b70_s8 a, b70_i8 b, b70_f8 acc);
+#else
+inline float intel_sub_group_bf16_bf16_matrix_mad_k16(short, b70_i8, float acc) { return acc; }
+inline b70_f2 intel_sub_group_bf16_bf16_matrix_mad_k16(b70_s2, b70_i8, b70_f2 acc) { return acc; }
+inline b70_f4 intel_sub_group_bf16_bf16_matrix_mad_k16(b70_s4, b70_i8, b70_f4 acc) { return acc; }
+inline b70_f8 intel_sub_group_bf16_bf16_matrix_mad_k16(b70_s8, b70_i8, b70_f8 acc) { return acc; }
+#endif
+namespace {
+template <int M> struct DV;
+template <> struct DV<1> { using a_t = short; using c_t = float; };
+template <> struct DV<2> { using a_t = b70_s2; using c_t = b70_f2; };
+template <> struct DV<4> { using a_t = b70_s4; using c_t = b70_f4; };
+template <> struct DV<8> { using a_t = b70_s8; using c_t = b70_f8; };
+template <int M, typename V> inline void put(V& v, int m, short x) { if constexpr (M == 1) v = x; else v[m] = x; }
+template <int M, typename V> inline float get1(const V& v, int m) { if constexpr (M == 1) return v; else return v[m]; }
+
+// int4 byte t of the offset-binary word u -> one DPAS dword: bf16(128 + lo nibble) | bf16(128 + hi nibble) << 16.
+template <int DQ>
+inline int dq(uint32_t u, int t) {
+  if constexpr (DQ == 0) return (int)(((((u >> (8 * t)) & 0xFFu) * 0x1001u) & 0x000F000Fu) | 0x43004300u);
+  else { const uint32_t x = u >> (8 * t); return (int)((x & 0xFu) | ((x << 12) & 0xF0000u) | 0x43004300u); }
+}
+
+// One subgroup: 16 columns [n0, n0+16) (column = lane) x up to M rows. Group size must be 128 (16 words per column).
+// DPAS on (128 + u) = (136 + q) weights; a second DPAS against bf16(-136) removes the offset, so cw + cc = sum(q * a).
+template <int M, int DQ>
+inline void dtile(const uint16_t* __restrict A, const uint32_t* __restrict Bw, const bf16* __restrict Se, bf16* __restrict D,
+                  int N, int K, int n0, int row0, int mc, int lane, sycl::sub_group sg) {
+  using AT = typename DV<M>::a_t; using CT = typename DV<M>::c_t;
+  const uint32_t kwords = (uint32_t)K / 8, ngroups = (uint32_t)K / 128;
+  const uint32_t* colp = Bw + (uint32_t)(n0 + lane) * kwords;
+  const bf16* sp = Se + (uint32_t)(n0 + lane) * ngroups;
+  b70_i8 bc;
+#pragma unroll
+  for (int i = 0; i < 8; ++i) bc[i] = (int)0xC308C308u;
+  float acc[M];
+#pragma unroll
+  for (int m = 0; m < M; ++m) acc[m] = 0.f;
+  sycl::vec<uint32_t, 16> nxt = *reinterpret_cast<const sycl::vec<uint32_t, 16>*>(colp);
+  for (uint32_t g = 0; g < ngroups; ++g) {
+    const sycl::vec<uint32_t, 16> cur = nxt;
+    if (g + 1 < ngroups) nxt = *reinterpret_cast<const sycl::vec<uint32_t, 16>*>(colp + (g + 1) * 16);
+    const float s = static_cast<float>(sp[g]);
+    sycl::vec<uint16_t, 8> av[M];
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      if (m < mc) syclex::group_load(sg, A + ((uint32_t)row0 + m) * (uint32_t)K + g * 128, av[m],
+                                     syclex::properties{syclex::data_placement_striped, syclex::full_group});
+      else av[m] = sycl::vec<uint16_t, 8>(0);
+    }
+    CT cw{}, cc{};
+#pragma unroll
+    for (int st = 0; st < 8; ++st) {
+      AT a;
+#pragma unroll
+      for (int m = 0; m < M; ++m) put<M>(a, m, (short)av[m][st]);
+      b70_i8 b;
+#pragma unroll
+      for (int j = 0; j < 2; ++j) {
+        const uint32_t u = cur[2 * st + j] ^ 0x88888888u;
+#pragma unroll
+        for (int t = 0; t < 4; ++t) b[4 * j + t] = dq<DQ>(u, t);
+      }
+      cw = intel_sub_group_bf16_bf16_matrix_mad_k16(a, b, cw);
+      cc = intel_sub_group_bf16_bf16_matrix_mad_k16(a, bc, cc);
+    }
+#pragma unroll
+    for (int m = 0; m < M; ++m) acc[m] += (get1<M>(cw, m) + get1<M>(cc, m)) * s;
+  }
+#pragma unroll
+  for (int m = 0; m < M; ++m)
+    if (m < mc) D[((uint32_t)row0 + m) * (uint32_t)N + n0 + lane] = static_cast<bf16>(acc[m]);
+}
+
+template <int SGS, int CT, int GRF, int DQ>
+struct MoeGemvX {
+  const uint16_t* A; const uint32_t* B; const bf16* S; const int* rows; bf16* D;
+  int N, K, E, G, nblocks;
+  sycl::local_accessor<int, 1> slm;
+  auto get(syclex::properties_tag) const { return syclex::properties{intelex::grf_size<GRF>}; }
+  template <int M>
+  inline void cols(const uint32_t* Bw, const bf16* Se, int nb, int sgid, int row0, int mc, int lane, sycl::sub_group sg) const {
+#pragma unroll 1
+    for (int ct = 0; ct < CT; ++ct) {
+      const int n0 = ((nb * CT + ct) * SGS + sgid) * 16;
+      if (n0 < N) dtile<M, DQ>(A, Bw, Se, D, N, K, n0, row0, mc, lane, sg);
+    }
+  }
+  [[sycl::reqd_sub_group_size(SG)]] void operator()(sycl::nd_item<1> it) const {
+    auto sg = it.get_sub_group();
+    const int wg = it.get_group(0);
+    const int slot = wg / nblocks, nb = wg % nblocks;
+    {
+      const int wi = it.get_local_id(0), ws = it.get_local_range(0);
+      const int chunk = (E + ws - 1) / ws, i0 = sycl::min(E, wi * chunk), i1 = sycl::min(E, i0 + chunk);
+      int cnt = 0, rsum = 0;
+      for (int i = i0; i < i1; ++i) { const int r = rows[i]; cnt += r > 0; rsum += r; }
+      const int ecnt = sycl::exclusive_scan_over_group(it.get_group(), cnt, sycl::plus<int>());
+      const int erows = sycl::exclusive_scan_over_group(it.get_group(), rsum, sycl::plus<int>());
+      if (wi == 0) slm[0] = -1;
+      sycl::group_barrier(it.get_group());
+      if (slot >= ecnt && slot < ecnt + cnt) {
+        int seen = ecnt, pre = erows;
+        for (int i = i0; i < i1; ++i) {
+          const int r = rows[i];
+          if (r > 0) { if (seen == slot) { slm[0] = i; slm[1] = pre; break; } ++seen; }
+          pre += r;
+        }
+      }
+    }
+    sycl::group_barrier(it.get_group());
+    const int e = slm[0], pre = slm[1];
+    if (e < 0) return;
+    const int m_e = rows[e];
+    const int lane = sg.get_local_linear_id(), sgid = sg.get_group_linear_id();
+    const uint32_t* Bw = B + (uint64_t)e * (uint32_t)(N * (K / 8));
+    const bf16* Se = S + (uint64_t)e * (uint32_t)(N * (K / G));
+    if (m_e == 1) cols<1>(Bw, Se, nb, sgid, pre, 1, lane, sg);
+    else if (m_e == 2) cols<2>(Bw, Se, nb, sgid, pre, 2, lane, sg);
+    else if (m_e <= 4) cols<4>(Bw, Se, nb, sgid, pre, m_e, lane, sg);
+    else
+      for (int m0 = 0; m0 < m_e; m0 += 8) cols<8>(Bw, Se, nb, sgid, pre + m0, sycl::min(8, m_e - m0), lane, sg);
+  }
+};
+
+// ---- XMX path v2 (variants 40+): weights via 2D block load with transpose (16 columns x 8 dwords per message,
+// lane l gets column n0+l), split-K across KS subgroups of a work-group with an SLM reduction. ----
+}  // namespace
+#if defined(__SYCL_DEVICE_ONLY__)
+typedef int b70_c2 __attribute__((ext_vector_type(2)));
+typedef unsigned int b70_u8 __attribute__((ext_vector_type(8)));
+SYCL_EXTERNAL extern "C" b70_u8 __builtin_IB_subgroup_block_read_flat_transpose_u32_k8(
+    intptr_t base, int width_minus_one, int height_minus_one, int pitch_minus_one, b70_c2 coord);
+#else
+using b70_c2 = b70_hv<int, 2>;
+using b70_u8 = b70_hv<unsigned int, 8>;
+inline b70_u8 __builtin_IB_subgroup_block_read_flat_transpose_u32_k8(intptr_t, int, int, int, b70_c2) { return {}; }
+#endif
+namespace {
+
+// Column tile [n0, n0+16) x M rows, K groups [g0, g1). Returns per-lane partial sums in acc (column n0+lane).
+template <int M, int DQ>
+inline void dtile2(const uint16_t* __restrict A, const uint32_t* __restrict Bw, const bf16* __restrict Se,
+                   int N, int K, int n0, int row0, int mc, int g0, int g1, int lane, sycl::sub_group sg, float* acc) {
+  using AT = typename DV<M>::a_t; using CT = typename DV<M>::c_t;
+  const int wb = K / 2 - 1;                    // surface width / pitch in bytes, minus one
+  const uint32_t ngroups = (uint32_t)K / 128;
+  const bf16* sp = Se + (uint32_t)(n0 + lane) * ngroups;
+  const intptr_t base = (intptr_t)Bw;
+  b70_i8 bc;
+#pragma unroll
+  for (int i = 0; i < 8; ++i) bc[i] = (int)0xC308C308u;
+#pragma unroll
+  for (int m = 0; m < M; ++m) acc[m] = 0.f;
+  b70_c2 c0; c0[0] = g0 * 16; c0[1] = n0;
+  b70_c2 c1; c1[0] = g0 * 16 + 8; c1[1] = n0;
+  b70_u8 n_lo = __builtin_IB_subgroup_block_read_flat_transpose_u32_k8(base, wb, N - 1, wb, c0);
+  b70_u8 n_hi = __builtin_IB_subgroup_block_read_flat_transpose_u32_k8(base, wb, N - 1, wb, c1);
+  for (int g = g0; g < g1; ++g) {
+    const b70_u8 lo = n_lo, hi = n_hi;
+    if (g + 1 < g1) {
+      c0[0] = (g + 1) * 16; c1[0] = (g + 1) * 16 + 8;
+      n_lo = __builtin_IB_subgroup_block_read_flat_transpose_u32_k8(base, wb, N - 1, wb, c0);
+      n_hi = __builtin_IB_subgroup_block_read_flat_transpose_u32_k8(base, wb, N - 1, wb, c1);
+    }
+    const float s = static_cast<float>(sp[g]);
+    sycl::vec<uint16_t, 8> av[M];
+    if constexpr (DQ == 3) {   // block-load the rows, then permute within the subgroup (same pairing as DQ 2)
+      const int pl = 8 * (lane >> 3) + ((lane & 7) >> 1) + 4 * (lane & 1);
+#pragma unroll
+      for (int m = 0; m < M; ++m) {
+        if (m < mc) {
+          sycl::vec<uint16_t, 8> raw;
+          syclex::group_load(sg, A + ((uint32_t)row0 + m) * (uint32_t)K + g * 128, raw,
+                             syclex::properties{syclex::data_placement_striped, syclex::full_group});
+#pragma unroll
+          for (int st = 0; st < 8; ++st) av[m][st] = sycl::select_from_group(sg, raw[st], pl);
+        } else av[m] = sycl::vec<uint16_t, 8>(0);
+      }
+    } else if constexpr (DQ == 2) {   // DPAS K position l of each 16-block holds element perm(l) (see dq2 pairing below)
+      const int pl = 8 * (lane >> 3) + ((lane & 7) >> 1) + 4 * (lane & 1);
+#pragma unroll
+      for (int m = 0; m < M; ++m) {
+        if (m < mc) {
+          const uint16_t* ap = A + ((uint32_t)row0 + m) * (uint32_t)K + g * 128 + pl;
+#pragma unroll
+          for (int st = 0; st < 8; ++st) av[m][st] = ap[st * 16];
+        } else av[m] = sycl::vec<uint16_t, 8>(0);
+      }
+    } else {
+#pragma unroll
+      for (int m = 0; m < M; ++m) {
+        if (m < mc) syclex::group_load(sg, A + ((uint32_t)row0 + m) * (uint32_t)K + g * 128, av[m],
+                                       syclex::properties{syclex::data_placement_striped, syclex::full_group});
+        else av[m] = sycl::vec<uint16_t, 8>(0);
+      }
+    }
+    CT cw{}, cc{};
+#pragma unroll
+    for (int st = 0; st < 8; ++st) {
+      AT a;
+#pragma unroll
+      for (int m = 0; m < M; ++m) put<M>(a, m, (short)av[m][st]);
+      b70_i8 b;
+#pragma unroll
+      for (int j = 0; j < 2; ++j) {
+        const int wi = 2 * st + j;
+        const uint32_t u = (wi < 8 ? lo[wi & 7] : hi[wi & 7]) ^ 0x88888888u;
+        if constexpr (DQ >= 2) {   // dword t = elements (t, t+4) of this word: nibble t and nibble t+4
+#pragma unroll
+          for (int t = 0; t < 4; ++t) b[4 * j + t] = (int)(((u >> (4 * t)) & 0x000F000Fu) | 0x43004300u);
+        } else {
+#pragma unroll
+          for (int t = 0; t < 4; ++t) b[4 * j + t] = dq<DQ>(u, t);
+        }
+      }
+      cw = intel_sub_group_bf16_bf16_matrix_mad_k16(a, b, cw);
+      cc = intel_sub_group_bf16_bf16_matrix_mad_k16(a, bc, cc);
+    }
+#pragma unroll
+    for (int m = 0; m < M; ++m) acc[m] += (get1<M>(cw, m) + get1<M>(cc, m)) * s;
+  }
+}
+
+// Work-group = SGS subgroups = (SGS / KS) column tiles x KS K-slices; each WG walks CT tile sets.
+template <int SGS, int KS, int CT, int GRF, int DQ, bool SCANONLY = false>
+struct MoeGemvX2 {
+  const uint16_t* A; const uint32_t* B; const bf16* S; const int* rows; bf16* D;
+  int N, K, E, G, nblocks;
+  sycl::local_accessor<int, 1> slm;
+  sycl::local_accessor<float, 1> red;   // [SGS][8][16]
+  auto get(syclex::properties_tag) const { return syclex::properties{intelex::grf_size<GRF>}; }
+  template <int M>
+  inline void cols(sycl::nd_item<1> it, const uint32_t* Bw, const bf16* Se, int nb, int sgid, int row0, int mc, int lane,
+                   sycl::sub_group sg) const {
+    constexpr int TPW = SGS / KS;            // column tiles per WG pass
+    const int tile = sgid / KS, ks = sgid % KS;
+    const int ngroups = K / 128, gper = ngroups / KS;
+#pragma unroll 1
+    for (int ct = 0; ct < CT; ++ct) {
+      const int n0 = ((nb * CT + ct) * TPW + tile) * 16;
+      float acc[M];
+      dtile2<M, DQ>(A, Bw, Se, N, K, n0, row0, mc, ks * gper, (ks + 1) * gper, lane, sg, acc);
+      if constexpr (KS == 1) {
+#pragma unroll
+        for (int m = 0; m < M; ++m)
+          if (m < mc) D[((uint32_t)row0 + m) * (uint32_t)N + n0 + lane] = static_cast<bf16>(acc[m]);
+      } else {
+#pragma unroll
+        for (int m = 0; m < M; ++m) red[(sgid * 8 + m) * 16 + lane] = acc[m];
+        sycl::group_barrier(it.get_group());
+        if (ks == 0) {
+#pragma unroll
+          for (int m = 0; m < M; ++m) {
+            float v = acc[m];
+#pragma unroll
+            for (int j = 1; j < KS; ++j) v += red[((sgid + j) * 8 + m) * 16 + lane];
+            if (m < mc) D[((uint32_t)row0 + m) * (uint32_t)N + n0 + lane] = static_cast<bf16>(v);
+          }
+        }
+        sycl::group_barrier(it.get_group());
+      }
+    }
+  }
+  [[sycl::reqd_sub_group_size(SG)]] void operator()(sycl::nd_item<1> it) const {
+    auto sg = it.get_sub_group();
+    const int wg = it.get_group(0);
+    const int slot = wg / nblocks, nb = wg % nblocks;
+    {
+      const int wi = it.get_local_id(0), ws = it.get_local_range(0);
+      const int chunk = (E + ws - 1) / ws, i0 = sycl::min(E, wi * chunk), i1 = sycl::min(E, i0 + chunk);
+      int cnt = 0, rsum = 0;
+      for (int i = i0; i < i1; ++i) { const int r = rows[i]; cnt += r > 0; rsum += r; }
+      const int ecnt = sycl::exclusive_scan_over_group(it.get_group(), cnt, sycl::plus<int>());
+      const int erows = sycl::exclusive_scan_over_group(it.get_group(), rsum, sycl::plus<int>());
+      if (wi == 0) slm[0] = -1;
+      sycl::group_barrier(it.get_group());
+      if (slot >= ecnt && slot < ecnt + cnt) {
+        int seen = ecnt, pre = erows;
+        for (int i = i0; i < i1; ++i) {
+          const int r = rows[i];
+          if (r > 0) { if (seen == slot) { slm[0] = i; slm[1] = pre; break; } ++seen; }
+          pre += r;
+        }
+      }
+    }
+    sycl::group_barrier(it.get_group());
+    const int e = slm[0], pre = slm[1];
+    if (e < 0) return;                         // uniform across the WG
+    if constexpr (SCANONLY) { if (it.get_local_id(0) == 0 && pre < 0) D[0] = bf16(0.f); return; }
+    const int m_e = rows[e];
+    const int lane = sg.get_local_linear_id(), sgid = sg.get_group_linear_id();
+    const uint32_t* Bw = B + (uint64_t)e * (uint32_t)(N * (K / 8));
+    const bf16* Se = S + (uint64_t)e * (uint32_t)(N * (K / G));
+    if (m_e == 1) cols<1>(it, Bw, Se, nb, sgid, pre, 1, lane, sg);
+    else if (m_e == 2) cols<2>(it, Bw, Se, nb, sgid, pre, 2, lane, sg);
+    else if (m_e <= 4) cols<4>(it, Bw, Se, nb, sgid, pre, m_e, lane, sg);
+    else
+      for (int m0 = 0; m0 < m_e; m0 += 8) cols<8>(it, Bw, Se, nb, sgid, pre + m0, sycl::min(8, m_e - m0), lane, sg);
+  }
+};
+
+template <int SGS, int KS, int CT, int GRF, int DQ, bool SCANONLY = false>
+void launchx2(const at::Tensor& A, const at::Tensor& B, const at::Tensor& S, const at::Tensor& rows, at::Tensor& D,
+              int64_t N, int64_t K, int64_t E, int64_t G) {
+  constexpr int TPW = SGS / KS;
+  TORCH_CHECK(G == 128 && (K / 128) % KS == 0 && N % (16 * TPW * CT) == 0 && (K / 2) % 64 == 0,
+              "b70_moe2 xmx2: needs group 128, K/128 % KS, N % (16*tiles), row pitch % 64 B");
+  TORCH_CHECK(reinterpret_cast<uintptr_t>(B.data_ptr()) % 64 == 0, "b70_moe2 xmx2: weights must be 64-byte aligned");
+  auto& q = c10::xpu::getCurrentXPUStream().queue();
+  const int nblocks = (int)(N / (16 * TPW * CT));
+  const int64_t slots = std::min<int64_t>(A.size(0), E);
+  sycl::range<1> global(slots * nblocks * SGS * SG), local(SGS * SG);
+  MoeGemvX2<SGS, KS, CT, GRF, DQ, SCANONLY> kk{};
+  kk.A = reinterpret_cast<const uint16_t*>(A.data_ptr()); kk.B = reinterpret_cast<const uint32_t*>(B.data_ptr());
+  kk.S = reinterpret_cast<const bf16*>(S.data_ptr()); kk.rows = rows.data_ptr<int>(); kk.D = reinterpret_cast<bf16*>(D.data_ptr());
+  kk.N = (int)N; kk.K = (int)K; kk.E = (int)E; kk.G = (int)G; kk.nblocks = nblocks;
+  q.submit([&](sycl::handler& h) {
+    kk.slm = sycl::local_accessor<int, 1>(2, h);
+    kk.red = sycl::local_accessor<float, 1>(SGS * 8 * 16, h);
+    h.parallel_for(sycl::nd_range<1>(global, local), kk);
+  });
+}
+
+
+// Compact expert list for X3: lst[2s] = s-th expert with rows > 0, lst[2s+1] = its first row; -1 past the end.
+struct MoeList {
+  const int* rows; int* lst; int E;
+  [[sycl::reqd_sub_group_size(SG)]] void operator()(sycl::nd_item<1> it) const {
+    const int wi = it.get_local_id(0), ws = it.get_local_range(0);
+    const int chunk = (E + ws - 1) / ws, i0 = sycl::min(E, wi * chunk), i1 = sycl::min(E, i0 + chunk);
+    int cnt = 0, rsum = 0;
+    for (int i = i0; i < i1; ++i) { const int r = rows[i]; cnt += r > 0; rsum += r; }
+    int ecnt = sycl::exclusive_scan_over_group(it.get_group(), cnt, sycl::plus<int>());
+    int pre = sycl::exclusive_scan_over_group(it.get_group(), rsum, sycl::plus<int>());
+    const int total = sycl::reduce_over_group(it.get_group(), cnt, sycl::plus<int>());
+    for (int i = i0; i < i1; ++i) {
+      const int r = rows[i];
+      if (r > 0) { lst[2 * ecnt] = i; lst[2 * ecnt + 1] = pre; ++ecnt; }
+      pre += r;
+    }
+    for (int s = total + wi; s < E; s += ws) { lst[2 * s] = -1; lst[2 * s + 1] = 0; }
+  }
+};
+
+// X3: like X2 but reads the compact list (no per-WG scan) and each WG walks C experts for its column block.
+template <int SGS, int KS, int C, int GRF, int DQ>
+struct MoeGemvX3 {
+  const uint16_t* A; const uint32_t* B; const bf16* S; const int* rows; const int* lst; bf16* D;
+  int N, K, E, G, nblocks;
+  sycl::local_accessor<float, 1> red;   // [SGS][8][16]
+  auto get(syclex::properties_tag) const { return syclex::properties{intelex::grf_size<GRF>}; }
+  template <int M>
+  inline void one(sycl::nd_item<1> it, const uint32_t* Bw, const bf16* Se, int nb, int sgid, int row0, int mc, int lane,
+                  sycl::sub_group sg) const {
+    constexpr int TPW = SGS / KS;
+    const int tile = sgid / KS, ks = sgid % KS;
+    const int gper = (K / 128) / KS;
+    const int n0 = (nb * TPW + tile) * 16;
+    float acc[M];
+    dtile2<M, DQ>(A, Bw, Se, N, K, n0, row0, mc, ks * gper, (ks + 1) * gper, lane, sg, acc);
+    if constexpr (KS == 1) {
+#pragma unroll
+      for (int m = 0; m < M; ++m)
+        if (m < mc) D[((uint32_t)row0 + m) * (uint32_t)N + n0 + lane] = static_cast<bf16>(acc[m]);
+    } else {
+#pragma unroll
+      for (int m = 0; m < M; ++m) red[(sgid * 8 + m) * 16 + lane] = acc[m];
+      sycl::group_barrier(it.get_group());
+      if (ks == 0) {
+#pragma unroll
+        for (int m = 0; m < M; ++m) {
+          float v = acc[m];
+#pragma unroll
+          for (int j = 1; j < KS; ++j) v += red[((sgid + j) * 8 + m) * 16 + lane];
+          if (m < mc) D[((uint32_t)row0 + m) * (uint32_t)N + n0 + lane] = static_cast<bf16>(v);
+        }
+      }
+      sycl::group_barrier(it.get_group());
+    }
+  }
+  [[sycl::reqd_sub_group_size(SG)]] void operator()(sycl::nd_item<1> it) const {
+    auto sg = it.get_sub_group();
+    const int wg = it.get_group(0);
+    const int chunk = wg / nblocks, nb = wg % nblocks;
+    const int lane = sg.get_local_linear_id(), sgid = sg.get_group_linear_id();
+#pragma unroll 1
+    for (int c = 0; c < C; ++c) {
+      const int slot = chunk * C + c;
+      if (slot >= E) return;
+      const int e = lst[2 * slot], pre = lst[2 * slot + 1];
+      if (e < 0) return;                       // uniform across the WG
+      const int m_e = rows[e];
+      const uint32_t* Bw = B + (uint64_t)e * (uint32_t)(N * (K / 8));
+      const bf16* Se = S + (uint64_t)e * (uint32_t)(N * (K / G));
+      if (m_e == 1) one<1>(it, Bw, Se, nb, sgid, pre, 1, lane, sg);
+      else if (m_e == 2) one<2>(it, Bw, Se, nb, sgid, pre, 2, lane, sg);
+      else if (m_e <= 4) one<4>(it, Bw, Se, nb, sgid, pre, m_e, lane, sg);
+      else
+        for (int m0 = 0; m0 < m_e; m0 += 8) one<8>(it, Bw, Se, nb, sgid, pre + m0, sycl::min(8, m_e - m0), lane, sg);
+    }
+  }
+};
+
+template <int SGS, int KS, int C, int GRF, int DQ>
+void launchx3(const at::Tensor& A, const at::Tensor& B, const at::Tensor& S, const at::Tensor& rows, at::Tensor& D,
+              int64_t N, int64_t K, int64_t E, int64_t G) {
+  constexpr int TPW = SGS / KS;
+  TORCH_CHECK(G == 128 && (K / 128) % KS == 0 && N % (16 * TPW) == 0 && (K / 2) % 64 == 0,
+              "b70_moe2 xmx3: needs group 128, K/128 % KS, N % (16*tiles), row pitch % 64 B");
+  TORCH_CHECK(reinterpret_cast<uintptr_t>(B.data_ptr()) % 64 == 0, "b70_moe2 xmx3: weights must be 64-byte aligned");
+  auto& q = c10::xpu::getCurrentXPUStream().queue();
+  at::Tensor lst = at::empty({2 * E}, rows.options());
+  MoeList ml{rows.data_ptr<int>(), lst.data_ptr<int>(), (int)E};
+  q.submit([&](sycl::handler& h) { h.parallel_for(sycl::nd_range<1>(sycl::range<1>(256), sycl::range<1>(256)), ml); });
+  const int nblocks = (int)(N / (16 * TPW));
+  const int64_t slots = std::min<int64_t>(A.size(0), E);
+  const int64_t chunks = (slots + C - 1) / C;
+  sycl::range<1> global(chunks * nblocks * SGS * SG), local(SGS * SG);
+  MoeGemvX3<SGS, KS, C, GRF, DQ> kk{};
+  kk.A = reinterpret_cast<const uint16_t*>(A.data_ptr()); kk.B = reinterpret_cast<const uint32_t*>(B.data_ptr());
+  kk.S = reinterpret_cast<const bf16*>(S.data_ptr()); kk.rows = rows.data_ptr<int>(); kk.lst = lst.data_ptr<int>();
+  kk.D = reinterpret_cast<bf16*>(D.data_ptr());
+  kk.N = (int)N; kk.K = (int)K; kk.E = (int)E; kk.G = (int)G; kk.nblocks = nblocks;
+  q.submit([&](sycl::handler& h) {
+    kk.red = sycl::local_accessor<float, 1>(SGS * 8 * 16, h);
+    h.parallel_for(sycl::nd_range<1>(global, local), kk);
+  });
+}
+
+// One subgroup: NR columns [n0, n0+NR) x mc rows [row0, row0+mc) of one expert. Per K step the subgroup covers
+// SG*KB words = SG*KB*8 elements; word i of lane l is word (step*SG*KB + i*SG + l) of the column.
+// Weights are taken as offset binary u = q + 8 in 0..15 (byte view -> float, one mov each); the -8 is applied once per
+// row and word through the activation sum: sum(q*a) = sum(u*a) - 8*sum(a). GC = compile-time group size (0 = runtime G).
+template <int NR, int KB, int MC, int GC>
+inline void tile(const bf16* __restrict A, const uint32_t* __restrict Bw, const bf16* __restrict Se, bf16* __restrict D,
+                 int N, int K, int G, int n0, int row0, int mc, int lane, sycl::sub_group sg) {
+  const uint32_t kwords = (uint32_t)K / 8, steps = (uint32_t)K / (SG * KB * 8);
+  const uint32_t ngroups = GC ? (uint32_t)K / GC : (uint32_t)(K / G);
+  float acc[MC][NR];
+#pragma unroll
+  for (int m = 0; m < MC; ++m)
+#pragma unroll
+    for (int r = 0; r < NR; ++r) acc[m][r] = 0.f;
+  const uint32_t* col0 = Bw + (uint32_t)n0 * kwords;
+  const bf16* s0 = Se + (uint32_t)n0 * ngroups;
+  const bf16* a0 = A + (uint32_t)row0 * (uint32_t)K;
+  sycl::vec<uint32_t, KB> raw[NR];
+#pragma unroll
+  for (int r = 0; r < NR; ++r) raw[r] = blk<KB>(sg, col0 + r * kwords);
+  for (uint32_t st = 0; st < steps; ++st) {
+    sycl::vec<uint32_t, KB> cur[NR];
+#pragma unroll
+    for (int r = 0; r < NR; ++r) cur[r] = raw[r];
+    if (st + 1 < steps) {
+#pragma unroll
+      for (int r = 0; r < NR; ++r) raw[r] = blk<KB>(sg, col0 + r * kwords + (st + 1) * (SG * KB));
+    }
+#pragma unroll
+    for (int i = 0; i < KB; ++i) {
+      const uint32_t w = st * (SG * KB) + i * SG + lane;
+      const uint32_t k0 = w * 8;
+      // with GC a multiple of 128 the whole subgroup sits in one group: uniform scale address
+      const uint32_t g = GC ? (GC % 128 == 0 ? (st * (SG * KB * 8) + i * (SG * 8)) / GC : k0 / GC) : k0 / (uint32_t)G;
+      float s[NR], wf[NR][8];
+#pragma unroll
+      for (int r = 0; r < NR; ++r) {
+        s[r] = static_cast<float>(s0[r * ngroups + g]);
+        const uint32_t u = cur[r][i] ^ 0x88888888u;
+        const auto lb = sycl::bit_cast<sycl::vec<uint8_t, 4>>(u & 0x0F0F0F0Fu);
+        const auto hb = sycl::bit_cast<sycl::vec<uint8_t, 4>>((u >> 4) & 0x0F0F0F0Fu);
+#pragma unroll
+        for (int j = 0; j < 4; ++j) {
+          wf[r][2 * j] = static_cast<float>(lb[j]);
+          wf[r][2 * j + 1] = static_cast<float>(hb[j]);
+        }
+      }
+#pragma unroll
+      for (int m = 0; m < MC; ++m) {
+        if (m < mc) {
+          const sycl::vec<bf16, 8> x = *reinterpret_cast<const sycl::vec<bf16, 8>*>(a0 + (uint32_t)m * (uint32_t)K + k0);
+          float a[8], asum = 0.f;
+#pragma unroll
+          for (int j = 0; j < 8; ++j) { a[j] = static_cast<float>(x[j]); asum += a[j]; }
+          const float off = 8.f * asum;
+#pragma unroll
+          for (int r = 0; r < NR; ++r) {
+            float part = 0.f;
+#pragma unroll
+            for (int j = 0; j < 8; ++j) part += wf[r][j] * a[j];
+            acc[m][r] += s[r] * (part - off);
+          }
+        }
+      }
+    }
+  }
+#pragma unroll
+  for (int m = 0; m < MC; ++m) {
+    if (m < mc) {
+#pragma unroll
+      for (int r = 0; r < NR; ++r) {
+        const float v = sycl::reduce_over_group(sg, acc[m][r], sycl::plus<float>());
+        if (lane == r) D[((uint32_t)row0 + m) * (uint32_t)N + n0 + r] = static_cast<bf16>(v);
+      }
+    }
+  }
+}
+
+// Bandwidth probe (variants 100+): same grid, scan and weight block loads as tile(), no math; writes an xor to D.
+template <int NR, int KB>
+inline void probe_tile(const uint32_t* __restrict Bw, bf16* __restrict D, int N, int K, int n0, int row0, int lane, sycl::sub_group sg) {
+  const int kwords = K / 8, steps = K / (SG * KB * 8);
+  uint32_t x = 0;
+  for (int st = 0; st < steps; ++st) {
+#pragma unroll
+    for (int r = 0; r < NR; ++r) {
+      const sycl::vec<uint32_t, KB> v = blk<KB>(sg, Bw + (int64_t)(n0 + r) * kwords + st * SG * KB);
+#pragma unroll
+      for (int i = 0; i < KB; ++i) x ^= v[i];
+    }
+  }
+  x = sycl::reduce_over_group(sg, x, sycl::bit_xor<uint32_t>());
+  if (lane == 0) D[(int64_t)row0 * N + n0] = static_cast<bf16>(static_cast<float>(x & 0xFF));
+}
+
+template <int NR, int SGS, int KB, int CT, int GRF, bool PROBE = false, int GC = 0>
+struct MoeGemv3 {
+  const bf16* A; const uint32_t* B; const bf16* S; const int* rows; bf16* D;
+  int N, K, E, G, nblocks;
+  sycl::local_accessor<int, 1> slm;
+  auto get(syclex::properties_tag) const { return syclex::properties{intelex::grf_size<GRF>}; }
+
+  template <int MC>
+  inline void cols(const uint32_t* Bw, const bf16* Se, int nb, int sgid, int row0, int mc, int lane, sycl::sub_group sg) const {
+#pragma unroll 1
+    for (int ct = 0; ct < CT; ++ct) {
+      const int n0 = ((nb * CT + ct) * SGS + sgid) * NR;
+      if (n0 < N) {
+        if constexpr (PROBE) probe_tile<NR, KB>(Bw, D, N, K, n0, row0, lane, sg);
+        else tile<NR, KB, MC, GC>(A, Bw, Se, D, N, K, G, n0, row0, mc, lane, sg);
+      }
+    }
+  }
+
+  [[sycl::reqd_sub_group_size(SG)]] void operator()(sycl::nd_item<1> it) const {
+    auto sg = it.get_sub_group();
+    const int wg = it.get_group(0);
+    const int slot = wg / nblocks, nb = wg % nblocks;
+    {  // find the slot-th expert with rows > 0 and its first row
+      const int wi = it.get_local_id(0), ws = it.get_local_range(0);
+      const int chunk = (E + ws - 1) / ws, i0 = sycl::min(E, wi * chunk), i1 = sycl::min(E, i0 + chunk);
+      int cnt = 0, rsum = 0;
+      for (int i = i0; i < i1; ++i) { const int r = rows[i]; cnt += r > 0; rsum += r; }
+      const int ecnt = sycl::exclusive_scan_over_group(it.get_group(), cnt, sycl::plus<int>());
+      const int erows = sycl::exclusive_scan_over_group(it.get_group(), rsum, sycl::plus<int>());
+      if (wi == 0) slm[0] = -1;
+      sycl::group_barrier(it.get_group());
+      if (slot >= ecnt && slot < ecnt + cnt) {
+        int seen = ecnt, pre = erows;
+        for (int i = i0; i < i1; ++i) {
+          const int r = rows[i];
+          if (r > 0) { if (seen == slot) { slm[0] = i; slm[1] = pre; break; } ++seen; }
+          pre += r;
+        }
+      }
+    }
+    sycl::group_barrier(it.get_group());
+    const int e = slm[0], pre = slm[1];
+    if (e < 0) return;
+    const int m_e = rows[e];
+    const int lane = sg.get_local_linear_id(), sgid = sg.get_group_linear_id();
+    const uint32_t* Bw = B + (uint64_t)e * (uint32_t)(N * (K / 8));
+    const bf16* Se = S + (uint64_t)e * (uint32_t)(N * (K / G));
+    if constexpr (PROBE) { cols<1>(Bw, Se, nb, sgid, pre, 1, lane, sg); return; }
+    if (m_e == 1) cols<1>(Bw, Se, nb, sgid, pre, 1, lane, sg);
+    else if (m_e == 2) cols<2>(Bw, Se, nb, sgid, pre, 2, lane, sg);
+    else if (m_e <= 4) cols<4>(Bw, Se, nb, sgid, pre, m_e, lane, sg);
+    else
+      for (int m0 = 0; m0 < m_e; m0 += 8) cols<8>(Bw, Se, nb, sgid, pre + m0, sycl::min(8, m_e - m0), lane, sg);
+  }
+};
+
+template <int NR, int SGS, int KB, int CT, int GRF, bool PROBE = false>
+void launch(const at::Tensor& A, const at::Tensor& B, const at::Tensor& S, const at::Tensor& rows, at::Tensor& D,
+            int64_t N, int64_t K, int64_t E, int64_t G) {
+  TORCH_CHECK(N % NR == 0 && K % (SG * 8 * KB) == 0, "b70_moe2: shape not a multiple of the tile");
+  auto& q = c10::xpu::getCurrentXPUStream().queue();
+  const int per_wg = NR * SGS * CT;
+  const int nblocks = (int)((N + per_wg - 1) / per_wg);
+  const int64_t slots = std::min<int64_t>(A.size(0), E);
+  sycl::range<1> global(slots * nblocks * SGS * SG), local(SGS * SG);
+  auto go = [&](auto kk) {
+    kk.A = reinterpret_cast<const bf16*>(A.data_ptr()); kk.B = reinterpret_cast<const uint32_t*>(B.data_ptr());
+    kk.S = reinterpret_cast<const bf16*>(S.data_ptr()); kk.rows = rows.data_ptr<int>(); kk.D = reinterpret_cast<bf16*>(D.data_ptr());
+    kk.N = (int)N; kk.K = (int)K; kk.E = (int)E; kk.G = (int)G; kk.nblocks = nblocks;
+    q.submit([&](sycl::handler& h) {
+      kk.slm = sycl::local_accessor<int, 1>(2, h);
+      h.parallel_for(sycl::nd_range<1>(global, local), kk);
+    });
+  };
+  if (G == 128) go(MoeGemv3<NR, SGS, KB, CT, GRF, PROBE, 128>{});
+  else go(MoeGemv3<NR, SGS, KB, CT, GRF, PROBE, 0>{});
+}
+
+template <int SGS, int CT, int GRF, int DQ>
+void launchx(const at::Tensor& A, const at::Tensor& B, const at::Tensor& S, const at::Tensor& rows, at::Tensor& D,
+             int64_t N, int64_t K, int64_t E, int64_t G) {
+  TORCH_CHECK(G == 128 && N % 16 == 0 && K % 128 == 0, "b70_moe2 xmx: needs group 128, N % 16, K % 128");
+  auto& q = c10::xpu::getCurrentXPUStream().queue();
+  const int per_wg = 16 * SGS * CT;
+  const int nblocks = (int)((N + per_wg - 1) / per_wg);
+  const int64_t slots = std::min<int64_t>(A.size(0), E);
+  sycl::range<1> global(slots * nblocks * SGS * SG), local(SGS * SG);
+  MoeGemvX<SGS, CT, GRF, DQ> kk{};
+  kk.A = reinterpret_cast<const uint16_t*>(A.data_ptr()); kk.B = reinterpret_cast<const uint32_t*>(B.data_ptr());
+  kk.S = reinterpret_cast<const bf16*>(S.data_ptr()); kk.rows = rows.data_ptr<int>(); kk.D = reinterpret_cast<bf16*>(D.data_ptr());
+  kk.N = (int)N; kk.K = (int)K; kk.E = (int)E; kk.G = (int)G; kk.nblocks = nblocks;
+  q.submit([&](sycl::handler& h) {
+    kk.slm = sycl::local_accessor<int, 1>(2, h);
+    h.parallel_for(sycl::nd_range<1>(global, local), kk);
+  });
+}
+}  // namespace
+
+
+void moe_int4_gemv3(const at::Tensor& A, const at::Tensor& B, const at::Tensor& S, const at::Tensor& rows, at::Tensor& D,
+                    int64_t N, int64_t K, int64_t E, int64_t G, int64_t variant) {
+  TORCH_CHECK(A.is_contiguous() && B.is_contiguous() && S.is_contiguous() && D.is_contiguous(), "contiguous inputs");
+  TORCH_CHECK(A.scalar_type() == at::kBFloat16 && S.scalar_type() == at::kBFloat16 && D.scalar_type() == at::kBFloat16, "bf16 only");
+  TORCH_CHECK(rows.scalar_type() == at::kInt, "rows_per_expert int32");
+  TORCH_CHECK(G % 8 == 0 && K % G == 0, "group size");
+  switch (variant) {
+    //                 NR SGS KB CT GRF
+    case 0: launch<4, 8, 2, 2, 128>(A, B, S, rows, D, N, K, E, G); break;
+    case 1: launch<2, 8, 4, 4, 128>(A, B, S, rows, D, N, K, E, G); break;
+    case 2: launch<4, 16, 2, 2, 128>(A, B, S, rows, D, N, K, E, G); break;
+    case 3: launch<8, 8, 2, 1, 256>(A, B, S, rows, D, N, K, E, G); break;
+    case 4: launch<4, 8, 2, 4, 128>(A, B, S, rows, D, N, K, E, G); break;
+    case 5: launch<4, 8, 1, 4, 128>(A, B, S, rows, D, N, K, E, G); break;
+    case 6: launch<2, 8, 2, 4, 128>(A, B, S, rows, D, N, K, E, G); break;
+    case 7: launch<8, 8, 2, 2, 256>(A, B, S, rows, D, N, K, E, G); break;
+    //                    SGS CT GRF DQ
+    case 20: launchx<8, 1, 128, 0>(A, B, S, rows, D, N, K, E, G); break;
+    case 21: launchx<8, 2, 128, 0>(A, B, S, rows, D, N, K, E, G); break;
+    case 22: launchx<4, 2, 128, 0>(A, B, S, rows, D, N, K, E, G); break;
+    case 23: launchx<4, 4, 128, 0>(A, B, S, rows, D, N, K, E, G); break;
+    case 24: launchx<16, 1, 128, 0>(A, B, S, rows, D, N, K, E, G); break;
+    case 25: launchx<8, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 26: launchx<4, 1, 128, 0>(A, B, S, rows, D, N, K, E, G); break;
+    case 27: launchx<2, 2, 128, 0>(A, B, S, rows, D, N, K, E, G); break;
+    //                     SGS KS CT GRF DQ
+    case 40: launchx2<8, 1, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 41: launchx2<8, 2, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 42: launchx2<8, 4, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 43: launchx2<4, 2, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 44: launchx2<4, 4, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 45: launchx2<16, 4, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 46: launchx2<16, 2, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 47: launchx2<4, 1, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 48: launchx2<8, 4, 2, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 49: launchx2<2, 2, 1, 128, 1>(A, B, S, rows, D, N, K, E, G); break;
+    case 50: launchx2<8, 1, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 51: launchx2<4, 2, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 52: launchx2<4, 1, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 53: launchx2<2, 2, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 54: launchx2<2, 1, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 55: launchx2<8, 2, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 56: launchx2<16, 2, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 57: launchx2<4, 1, 2, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 58: launchx2<4, 2, 1, 128, 2, true>(A, B, S, rows, D, N, K, E, G); break;
+    case 59: launchx2<4, 2, 1, 256, 2>(A, B, S, rows, D, N, K, E, G); break;
+    //                     SGS KS C GRF DQ
+    case 60: launchx3<4, 2, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 61: launchx3<4, 2, 2, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 62: launchx3<4, 2, 4, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 63: launchx3<8, 2, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 64: launchx3<8, 2, 2, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 65: launchx3<4, 1, 2, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 66: launchx3<8, 4, 2, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 67: launchx3<16, 2, 1, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 68: launchx3<2, 2, 2, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 69: launchx3<4, 2, 8, 128, 2>(A, B, S, rows, D, N, K, E, G); break;
+    case 70: launchx3<8, 2, 1, 128, 3>(A, B, S, rows, D, N, K, E, G); break;
+    case 71: launchx3<4, 2, 1, 128, 3>(A, B, S, rows, D, N, K, E, G); break;
+    case 72: launchx3<8, 4, 2, 128, 3>(A, B, S, rows, D, N, K, E, G); break;
+    case 100: launch<4, 8, 2, 2, 128, true>(A, B, S, rows, D, N, K, E, G); break;
+    default: TORCH_CHECK(false, "b70_moe2: unknown variant");
+  }
+}
+
+TORCH_LIBRARY(b70_moe2, m) {
+  m.def("gemv(Tensor A, Tensor B, Tensor S, Tensor rows, Tensor(a!) D, int N, int K, int E, int G, int variant) -> ()");
+}
+TORCH_LIBRARY_IMPL(b70_moe2, XPU, m) { m.impl("gemv", &moe_int4_gemv3); }

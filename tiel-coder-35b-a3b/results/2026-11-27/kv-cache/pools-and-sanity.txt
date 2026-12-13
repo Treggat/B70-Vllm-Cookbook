@@ -1,0 +1,26 @@
+KV pool sizes and sane-or-broken checks, Tiel-Coder 35B-A3B on one Arc Pro B70, 2026-11-27.
+Pool = the "XPU KV cache size: N tokens" line of the server's startup log. All configs: vLLM 0.32.0 XPU,
+--max-num-seqs 16, --max-model-len 131072, --gpu-memory-utilization 0.96, embedding table offloaded, fp8 lm_head.
+Sanity = bench/kvsanity.py (quick: 12 prompts, thinking off, 8 at once; heavy: THINK=1 WORKERS=16 N=32).
+Copied by hand from the logs and the script output of that night.
+
+config                                              KV pool (tokens)   per stream at 16   available KV memory   sanity
+fp8 KV, MTP-1 drafter (graphs)                           992,142            62.0k              not recorded        not run (graded 602/700)
+fp8 KV, MTP-3 drafter, capture sizes to 64 (graphs)      912,330            57.0k              12.08 GiB           not run (graded 601/700)
+fp8 KV, MTP-3 drafter, capture sizes to 32 (graphs)      912,330            57.0k              12.09 GiB           not run
+fp8 KV, no drafter, eager                              1,210,041            75.6k              not recorded        quick 12/12
+turboquant_4bit_nc, no drafter, eager                  2,214,426           138.4k              not recorded        quick 12/12, heavy 32/32
+turboquant_4bit_nc, no drafter, graphs                 2,207,528           138.0k              not recorded        quick 12/12, heavy 32/32
+turboquant_4bit_nc, MTP-1 drafter, eager               1,751,889           109.5k              not recorded        quick 12/12, heavy 32/32
+turboquant_4bit_nc, MTP-1 drafter, graphs, UNPATCHED   1,732,707           108.3k              12.11 GiB           quick 5/12 (graded 6/700)
+turboquant_4bit_nc, MTP-1 drafter, graphs, PATCHED     1,729,511           108.1k              not recorded        quick 12/12, heavy 32/32
+turboquant_4bit_nc, MTP-3 drafter, graphs, UNPATCHED   1,483,623            92.7k              12.08 GiB           not run (output assumed broken)
+int4_per_token_head on TRITON_ATTN, MTP-3, graphs      1,472,468            92.0k              11.89 GiB           not run
+
+Engine notes from the same logs: "Model loading took 17.15 GiB"; graph capture took 0.13 GiB + 0.04-0.05 GiB
+(0.32 GiB + 0.06 GiB with TRITON_ATTN); 529 blocks of 2,176 tokens on the fp8 MTP-3 config.
+
+Swarm job on the patched 4-bit config (our agent swarm, 16 planned tasks, up to 6 workers at once, stopped by us
+after 70 minutes): 645 worker requests, all finished normally, 0 server errors, 0 preemptions; prompt sizes:
+201 under 10k tokens, 179 at 10-20k, 243 at 20-50k, 22 at 50-100k, none above 100k; 12.95 M prompt tokens,
+427,905 generated; MTP-1 acceptance 78% (187,804 of 239,739 drafts).

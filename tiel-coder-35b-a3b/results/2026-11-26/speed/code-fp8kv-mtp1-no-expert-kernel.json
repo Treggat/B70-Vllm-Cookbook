@@ -1,0 +1,86 @@
+{
+ "runs": [
+  "2026-11-26 10:51 PM"
+ ],
+ "pool": {
+  "pool_tokens": 992142,
+  "context_per_stream_at_16": 62008,
+  "cache_dtype": "fp8",
+  "num_gpu_blocks": "545",
+  "block_size": "2112"
+ },
+ "speed": {
+  "x1": {
+   "per_stream": [
+    161.1
+   ],
+   "summed": 161.1,
+   "mean": 161.1,
+   "tokens": [
+    700
+   ],
+   "peak_running": 1.0,
+   "contaminated": false
+  },
+  "x4": {
+   "per_stream": [
+    113.4,
+    112.4,
+    111.1,
+    112.0
+   ],
+   "summed": 448.9,
+   "mean": 112.2,
+   "tokens": [
+    700,
+    700,
+    700,
+    700
+   ],
+   "peak_running": 4.0,
+   "contaminated": false
+  },
+  "x16": {
+   "per_stream": [
+    61.7,
+    60.9,
+    61.0,
+    61.3,
+    62.4,
+    60.6,
+    60.3,
+    60.7,
+    61.7,
+    60.9,
+    61.7,
+    62.3,
+    60.9,
+    60.9,
+    62.2,
+    61.3
+   ],
+   "summed": 980.8,
+   "mean": 61.3,
+   "tokens": [
+    700,
+    700,
+    700,
+    700,
+    700,
+    700,
+    700,
+    700,
+    700,
+    700,
+    700,
+    669,
+    700,
+    700,
+    700,
+    700
+   ],
+   "peak_running": 16.0,
+   "contaminated": false
+  }
+ }
+}
