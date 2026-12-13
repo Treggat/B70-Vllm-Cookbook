@@ -34,6 +34,7 @@ tools/check_docs.py   link, layout and hygiene checks
 | a new patch, script or bench | its folder | a row in the recipe README's **Layout** table |
 | a new patch set with its own design | `patches/<name>/README.md` beside the code | link it from the recipe README |
 | a new model | a new `<recipe>/` folder following the tree above | one row in the front-page table |
+| a recipe we stop running | move its row from the front-page table to the front page's **Archive** section; the folder stays where it is | say on the recipe page that it is no longer run, and since when |
 | something the recipes share (engine pins, card pinning) | the front page, "What the recipes share" | |
 
 Paths in a recipe are relative to that recipe's folder. Link between files with relative Markdown links, never with
