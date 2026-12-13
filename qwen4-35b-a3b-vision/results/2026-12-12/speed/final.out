@@ -1,0 +1,24 @@
+streams 1: 50 tok, wall 218.0s, summed 0.2 t/s, per-stream decode after first byte 158.9-158.9 t/s, ttft 217.69s
+##### second-stream 18:21:21
+chars/token 2.17
+{'tag': 'A warm (needle question)', 'prompt': 735964, 'cached': 0, 'out': 247, 'ttft': 217.0, 'wall': 219.1, 'err': None}
+{'tag': 'A long gen during B 60k', 'prompt': 735984, 'cached': 735936, 'out': 3500, 'ttft': 0.4, 'wall': 45.6, 'err': None}
+{'tag': 'B 60k', 'prompt': 63150, 'cached': 0, 'out': 168, 'ttft': 17.5, 'wall': 19.5, 'err': None}
+B 60k answer: 'There are **2,243 records** listed above, numbered sequentially from Record 60001-1 through Record 60001-2243.'
+{'tag': 'A long gen during B 300k', 'prompt': 735984, 'cached': 735936, 'out': 3500, 'ttft': 0.4, 'wall': 30.8, 'err': None}
+{'tag': 'B 300k', 'prompt': 324006, 'cached': 0, 'out': 132, 'ttft': 109.1, 'wall': 110.1, 'err': None}
+B 300k answer: 'There are 10,936 records listed above, numbered sequentially from 300001-1 through 300001-10936.'
+{'tag': 'A after newcomers (needle question)', 'prompt': 735964, 'cached': 735936, 'out': 249, 'ttft': 6.2, 'wall': 8.2, 'err': None}
+NEEDLES after: 8/8 missed=[]
+Mem:              62          46           0           9          24          15
+7634	/kvcache
+##### 4 streams 18:27:58
+streams 1: 600 tok, wall 4.7s, summed 128.5 t/s, per-stream decode after first byte 132.6-132.6 t/s, ttft 0.14s
+streams 4: 2400 tok, wall 7.1s, summed 338.1 t/s, per-stream decode after first byte 86.8-89.5 t/s, ttft 0.19s
+cold read x4: prompt 50968-60599 tok, cached 0, ttft 29.2-132.6s, decode after first byte 1.2-62.7 t/s per stream, summed 71, wall 135s, errors 0 []
+next turn (cached prefix + new tail) x4: prompt 51118-60792 tok, cached 60480, ttft 0.4-0.7s, decode after first byte 63.7-95.3 t/s per stream, summed 325, wall 5s, errors 0 []
+cold read x4: prompt 172575-185550 tok, cached 0, ttft 62.7-389.0s, decode after first byte 0.8-84.8 t/s per stream, summed 88, wall 391s, errors 0 []
+next turn (cached prefix + new tail) x4: prompt 172761-185766 tok, cached 185536, ttft 0.3-1.0s, decode after first byte 54.6-72.7 t/s per stream, summed 267, wall 7s, errors 0 []
+Mem:              62          47           0           9          24          15
+15170	/kvcache
+FINAL_DONE

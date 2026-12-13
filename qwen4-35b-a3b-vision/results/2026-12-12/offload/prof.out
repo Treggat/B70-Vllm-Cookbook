@@ -1,0 +1,53 @@
+chars/token 2.17
+{'tag': 'needle 400000', 'prompt': 433989, 'cached': 0, 'out': 245, 'ttft': 122.4, 'wall': 124.3, 'err': None}
+NEEDLES 400000: 8/8 missed=[]
+streams 1: 50 tok, wall 224.1s, summed 0.2 t/s, per-stream decode after first byte 141.8-141.8 t/s, ttft 223.73s
+chars/token 2.17
+py-spy> Sampling process 50 times a second for 30 seconds. Press Control-C to exit.
+
+py-spy> 1.01s behind in sampling, results may be inaccurate. Try reducing the sampling rate
+py-spy> 1.14s behind in sampling, results may be inaccurate. Try reducing the sampling rate
+{'tag': 'needle 400000', 'prompt': 433989, 'cached': 433984, 'out': 245, 'ttft': 32.5, 'wall': 34.5, 'err': None}
+NEEDLES 400000: 8/8 missed=[]
+py-spy> Wrote raw flamegraph data to '<logs>/restore.raw'. Samples: 1603 Errors: 4
+py-spy> You can use the flamegraph.pl script from https://github.com/brendangregg/flamegraph to generate a SVG
+all samples 1603
+ 90.2%  EngineCoreProc.run_engine_core (vllm/v1/engine/core.py)
+ 90.2%  fault_tolerant_wrapper.<locals>.run_with_fault_tolerance (vllm/v1/fault_tolerance/engine_core_sentinel.py)
+ 90.2%  EngineCoreProc.run_busy_loop (vllm/v1/engine/core.py)
+ 90.2%  EngineCoreProc._process_engine_step (vllm/v1/engine/core.py)
+ 89.7%  EngineCore.step_with_batch_queue (vllm/v1/engine/core.py)
+ 72.3%  Scheduler.schedule (vllm/v1/core/sched/scheduler.py)
+ 71.9%  OffloadingConnector.get_num_new_matched_tokens (vllm/distributed/kv_transfer/kv_connector/v1/offloading_connector.py)
+ 71.9%  OffloadingConnectorScheduler.get_num_new_matched_tokens (vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py)
+ 71.6%  OffloadingConnectorScheduler._lookup (vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py)
+ 70.9%  OffloadingConnectorScheduler._lookup_partial_tail_hit (vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py)
+ 70.7%  OffloadingConnectorScheduler._lookup_partial_tail (vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py)
+ 55.8%  TieringOffloadingManager.lookup (vllm/v1/kv_offload/tiering/manager.py)
+ 28.4%  TieringMetricsTracker.on_lookup (vllm/v1/kv_offload/tiering/metrics.py)
+ 16.9%  UniProcExecutor.collective_rpc (vllm/v1/executor/uniproc_executor.py)
+ 16.8%  run_method (vllm/v1/serial_utils.py)
+ 15.7%  UniProcExecutor.execute_model (vllm/v1/executor/uniproc_executor.py)
+ 15.7%  WorkerWrapperBase.execute_model (vllm/v1/worker/worker_base.py)
+ 15.6%  start_iteration_timing.<locals>.wrapper (vllm/v1/worker/iteration_timing.py)
+ 15.5%  Worker.execute_model (vllm/v1/worker/gpu_worker.py)
+ 15.5%  GPUModelRunner.execute_model (vllm/v1/worker/gpu/model_runner.py)
+ 14.4%  OffloadingConnectorStats.increase_counter (vllm/distributed/kv_transfer/kv_connector/v1/offloading/metrics.py)
+ 10.3%  ActiveKVConnector.no_forward (vllm/v1/worker/gpu/kv_connector.py)
+ 10.3%  ActiveKVConnector.post_forward (vllm/v1/worker/gpu/kv_connector.py)
+ 10.2%  ActiveKVConnector._start_load_kv (vllm/v1/worker/gpu/kv_connector.py)
+ 10.2%  OffloadingConnector.start_load_kv (vllm/distributed/kv_transfer/kv_connector/v1/offloading_connector.py)
+ 10.2%  OffloadingConnectorWorker.start_kv_transfers (vllm/distributed/kv_transfer/kv_connector/v1/offloading/worker.py)
+ 10.1%  CPUOffloadingWorker.submit_load (vllm/v1/kv_offload/cpu/worker.py)
+ 10.1%  SingleDirectionOffloadingHandler.transfer_async (vllm/v1/kv_offload/cpu/worker.py)
+ 10.1%  TorchCopyStream.submit (vllm/v1/kv_offload/cpu/engines/torch.py)
+ 10.1%  swap_blocks_batch (vllm/_custom_ops.py)
+  8.7%  DualQueueThreadPool._worker (vllm/v1/kv_offload/tiering/fs/thread_pool.py)
+  7.8%  FileSystemTierManager.lookup (vllm/v1/kv_offload/tiering/fs/manager.py)
+  7.0%  FileSystemTierManager.submit_load.<locals>.load_task (vllm/v1/kv_offload/tiering/fs/manager.py)
+  7.0%  batch_load_block (vllm/v1/kv_offload/tiering/fs/io.py)
+  7.0%  _load_block (vllm/v1/kv_offload/tiering/fs/io.py)
+  6.6%  AsyncLookupManager.lookup (vllm/v1/kv_offload/async_lookup.py)
+  6.1%  RequestOffloadState.register_boundary_key (vllm/distributed/kv_transfer/kv_connector/v1/offloading/state.py)
+  4.4%  RequestOffloadState.make_req_context (vllm/distributed/kv_transfer/kv_connector/v1/offloading/state.py)
+PROF_DONE

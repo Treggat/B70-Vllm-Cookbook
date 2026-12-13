@@ -1,0 +1,73 @@
+chars/token 2.17
+{'tag': 'needle 60000', 'prompt': 63380, 'cached': 0, 'out': 436, 'ttft': 15.9, 'wall': 18.7, 'err': None}
+NEEDLES 60000: 8/8 missed=[]
+708	/kvcache
+      1 /kvcache/_models_Qwen4-35B-A3B-W4A16-G128-FP8PLE_a2dd6f309ab9/config.json
+      1 g0/da5d23a9c4e67ee5902d227f6f6b704e9dae168c0e98c7ead575f3f51c43edd7.bin
+      1 g0/de5b08dc54ccc17b0bf46dd270d52a40f234017445ff8f78bac3a739a101c7f2.bin
+      1 g1/da5d23a9c4e67ee5902d227f6f6b704e9dae168c0e98c7ead575f3f51c43edd7.bin
+      1 g1/de5b08dc54ccc17b0bf46dd270d52a40f234017445ff8f78bac3a739a101c7f2.bin
+      1 g2/da5d23a9c4e67ee5902d227f6f6b704e9dae168c0e98c7ead575f3f51c43edd7.bin
+      1 g2/de5b08dc54ccc17b0bf46dd270d52a40f234017445ff8f78bac3a739a101c7f2.bin
+      1 g3/da5d23a9c4e67ee5902d227f6f6b704e9dae168c0e98c7ead575f3f51c43edd7.bin
+      1 g3/de5b08dc54ccc17b0bf46dd270d52a40f234017445ff8f78bac3a739a101c7f2.bin
+      1 g4/da5d23a9c4e67ee5902d227f6f6b704e9dae168c0e98c7ead575f3f51c43edd7.bin
+      1 g4/de5b08dc54ccc17b0bf46dd270d52a40f234017445ff8f78bac3a739a101c7f2.bin
+      1 g5/da5d23a9c4e67ee5902d227f6f6b704e9dae168c0e98c7ead575f3f51c43edd7.bin
+      1 g5/de5b08dc54ccc17b0bf46dd270d52a40f234017445ff8f78bac3a739a101c7f2.bin
+      1 g7/06b0567da0bd1356c8b96aa525b80bdc50132a933f10dba391887945532a3913.bin
+      1 g7/0afa7d401b61f60fda2ea5d7f02aa765c5c8412c17f70d77bc2b25cbc86109da.bin
+      1 g7/1415afd05a1abb03803f91b256477364d2df6a7aea21b6a37393fdc622baa9fa.bin
+      1 g7/1b223e10b4ff6c61a4a18a55b9095e182297c9a265df435052328c0796ef9b15.bin
+      1 g7/330863c6a3a317403b1613e4ce9b724cec0a9e14fd7ee3772efe83010d807c48.bin
+      1 g7/35829c22f003bfbb2323bb2917b5bcab7365afa454df688512b55afc619c5352.bin
+      1 g7/3aafc4dadbdaa7932f73850e3acb57ddc71803d1b034eeac9cd48369d8c1c38a.bin
+      1 g7/40c3c1b6703d6ec965cc0f82f7ed6da50e59669cbfccc8e2fc10af8fe088d057.bin
+      1 g7/455b20a03d1014b08433bc0a0fcacf3b14ccb6ffde97c8b813d7d7016bd5a5f1.bin
+      1 g7/4865327926ac2eee9b1f87d737d42bf4a7ebaa3807c1623c25f8d3f6281c836d.bin
+      1 g7/55205f7be6565b70558af6a7af4fe02b4a22f545f4a5443b2bda6cc5769f8704.bin
+      1 g7/57f9da731a92501e27928d8bfd2f7e08956dcab1b6fb0b1bb995b1c51761a29a.bin
+      1 g7/62543ee4f760b6cca1daad2b45494af6d292360bd96b77de6705ea1536a7685c.bin
+      1 g7/76121e1bef4687ba76db9e7c6558ee0d4a4419cecd9f03a4eeee7d544073ad54.bin
+      1 g7/7dba4ec68736e1d53d13f00467a25675329ba2c639c7d5e4406ea11da1415d25.bin
+      1 g7/7ec5ebe30458b2ff78678c2e3c3f1f2f64022b156febe0069a8747aa73551164.bin
+      1 g7/84fbafe9b27b21759e0c23cd1a4d4124fb22e915a93d7a1c10be025acbc2d45c.bin
+      1 g7/87272ad3601d248fdf5f1fe7ca0b470323d36e287c8559ebc9f7191c44f44ecf.bin
+      1 g7/91c48d3e5f81977b0fbb0a50fc3462e6d39ddc2d5878a35ce94b17d39727cbf3.bin
+      1 g7/9544315c416ec28a1aad350c9302698938033d5c67f74c441ba808e7a331b06c.bin
+      1 g7/9af1bb717c55fb3e2f90f93d3abff9a1e8bc0cb9a8862d91e548606b113d95f1.bin
+      1 g7/a48f8846c22423384158696e9a85b503e2ee1607d8342ad196db2c3ae609ca31.bin
+      1 g7/a8e12f56ec6b05136b267254f1c71d282a24b8e3b0429a796ce5e9425559ee62.bin
+      1 g7/aad092485edcdcf3a6af99aee398c9d92ddc1126758c644ae0678b39b611d354.bin
+      1 g7/b46a647513c9399db5742c0450a92117a68218c85baaaa882568e178b76b1f15.bin
+      1 g7/bc89f726386db229aaa50643ce6fb1c483fda43ca47a91422f6bb6b9d3fa854c.bin
+      1 g7/c79338bafb74b27c91c7fd9677130b240d65c1b1a2a6fc29e67d21fca0ecb55d.bin
+      1 g7/da5d23a9c4e67ee5902d227f6f6b704e9dae168c0e98c7ead575f3f51c43edd7.bin
+      1 g7/ddaae5dadb78616865a54407d5b4c7a209bd0e62d754e54ec9aa4a3006bf2754.bin
+      1 g7/de5b08dc54ccc17b0bf46dd270d52a40f234017445ff8f78bac3a739a101c7f2.bin
+      1 g7/df0e340131237789ba4a0935d17ce06a95ea8d632ca09e649e176dd0ac7c52e1.bin
+      1 g7/e2d95f6deb6509fb6b7c921ad64ef8f6957ed4959e72dff55b113062a08c73c9.bin
+      1 g7/e5275c813a1340825289b2c643b89464961086298cb8203a4ef3d54ac9bb514f.bin
+      1 g7/e5ddbc682fcb600ab2695c7cf2fde2c3c5557614f2ab8f0248e2eab213e733ef.bin
+      1 g7/ee8381dab600a69e2deff259f5b7f7bc3c0d39a8214782b5e557e7c3bf4e8650.bin
+      1 g7/efa675c4a60c38f5fb781c8ad2cd55d538042f84870d72749a64c18177284d8b.bin
+      1 g7/f92ad821d6826809e3343396152bf152167c4a920540c8ef7d7b02e6dc6b38db.bin
+      1 g7/fd1488432aba56b7d5c69875ef99d3d303569c699e986c150f109a9d04c8b386.bin
+      1 g7/ff641be70a3b366c9917cbae95109eb51218f4264f8815d9b336350669808aaa.bin
+--- restart
+chars/token 2.17
+{'tag': 'needle 60000', 'prompt': 63380, 'cached': 63360, 'out': 517, 'ttft': 2.0, 'wall': 5.4, 'err': None}
+NEEDLES 60000: 8/8 missed=[]
+# HELP vllm:kv_offload_total_bytes_total Number of bytes offloaded by KV connector
+# TYPE vllm:kv_offload_total_bytes_total counter
+vllm:kv_offload_total_bytes_total{engine="0",model_name="qwen4",transfer_type="CPU_to_GPU"} 7.42207488e+08
+vllm:kv_offload_total_bytes_total{engine="0",model_name="qwen4",transfer_type="GPU_to_CPU"} 0.0
+# HELP vllm:kv_offload_total_time_total Total time measured by all KV offloading operations
+# TYPE vllm:kv_offload_total_time_total counter
+vllm:kv_offload_total_time_total{engine="0",model_name="qwen4",transfer_type="CPU_to_GPU"} 0.776146407
+vllm:kv_offload_total_time_total{engine="0",model_name="qwen4",transfer_type="GPU_to_CPU"} 0.0
+(APIServer pid=817) INFO 12-12 16:58:42 [metrics.py:108] KV Transfer metrics: vllm:kv_offload_cpu_cache_usage_perc=0.030508474576271188, vllm:kv_offload_cpu_cache_write_usage_perc=0.010169491525423728, vllm:kv_offload_cpu_cache_read_usage_perc=0.02033898305084746, vllm:kv_offload_cpu_cache_retained_perc=0.0, vllm:kv_offload_cpu_cache_resident_perc=0.08135593220338982, vllm:kv_offload_tiering_primary_write_usage_perc:('1:fs',)=0.0, vllm:kv_offload_tiering_primary_read_usage_perc:('1:fs',)=0.020338983050847456, vllm:kv_offload_tiering_active_promotion_jobs:('1:fs',)=0, vllm:kv_offload_tiering_active_cascade_jobs:('1:fs',)=2, vllm:kv_offload_tiering_deferred_release_chunks:('1:fs',)=0, vllm:kv_
+(APIServer pid=817) INFO 12-12 16:58:52 [metrics.py:108] KV Transfer metrics: vllm:kv_offload_store_bytes=261955584, vllm:kv_offload_store_time=0.089349897, vllm:kv_offload_store_size_count=6, vllm:kv_offload_store_size_sum=261955584, vllm:kv_offload_cpu_cache_usage_perc=0.030508474576271188, vllm:kv_offload_cpu_allocation_size_count=6, vllm:kv_offload_cpu_allocation_size_sum=18, vllm:kv_offload_cpu_cache_write_usage_perc=0.010169491525423728, vllm:kv_offload_cpu_cache_read_usage_perc=0.02033898305084746, vllm:kv_offload_cpu_cache_retained_perc=0.0, vllm:kv_offload_cpu_cache_resident_perc=0.1423728813559322, vllm:kv_offload_tiering_primary_write_usage_perc:('1:fs',)=0.0, vllm:kv_offload_tier
+(APIServer pid=817) INFO 12-12 16:59:02 [metrics.py:108] KV Transfer metrics: vllm:kv_offload_store_bytes=174637056, vllm:kv_offload_store_time=0.059054946999999997, vllm:kv_offload_store_size_count=3, vllm:kv_offload_store_size_sum=174637056, vllm:kv_offload_cpu_cache_usage_perc=0.0, vllm:kv_offload_cpu_allocation_size_count=2, vllm:kv_offload_cpu_allocation_size_sum=9, vllm:kv_offload_cpu_cache_write_usage_perc=0.0, vllm:kv_offload_cpu_cache_read_usage_perc=0.0, vllm:kv_offload_cpu_cache_retained_perc=0.0, vllm:kv_offload_cpu_cache_resident_perc=0.17288135593220338, vllm:kv_offload_tiering_primary_write_usage_perc:('1:fs',)=0.0, vllm:kv_offload_tiering_primary_read_usage_perc:('1:fs',)=0.0
+(APIServer pid=995) INFO 12-12 17:03:30 [metrics.py:108] KV Transfer metrics: vllm:kv_offload_cpu_cache_usage_perc=0.0, vllm:kv_offload_cpu_cache_write_usage_perc=0.0, vllm:kv_offload_cpu_cache_read_usage_perc=0.0, vllm:kv_offload_cpu_cache_retained_perc=0.0, vllm:kv_offload_cpu_cache_resident_perc=0.17288135593220338, vllm:kv_offload_tiering_primary_write_usage_perc:('1:fs',)=0.0, vllm:kv_offload_tiering_primary_read_usage_perc:('1:fs',)=0.0, vllm:kv_offload_tiering_active_promotion_jobs:('1:fs',)=0, vllm:kv_offload_tiering_active_cascade_jobs:('1:fs',)=0, vllm:kv_offload_tiering_deferred_release_chunks:('1:fs',)=0, vllm:kv_offload_lookup_sync_delay_seconds_count=441, vllm:kv_offload_lookup
+OFF3_DONE

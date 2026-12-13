@@ -1,0 +1,18 @@
+streams 1: 50 tok, wall 380.6s, summed 0.1 t/s, per-stream decode after first byte 146.0-146.0 t/s, ttft 380.24s
+##### depth 220000 4 15:35:35
+cold read x4: prompt 50882-61183 tok, cached 0, ttft 24.9-87.6s, decode after first byte 2.6-78.3 t/s per stream, summed 92, wall 90s, errors 0 []
+next turn (cached prefix + new tail) x4: prompt 51035-61395 tok, cached 60416, ttft 0.5-0.6s, decode after first byte 82.9-91.2 t/s per stream, summed 349, wall 5s, errors 0 []
+Mem:              62          35           0           2          29          27
+##### depth 720000 4 15:37:12
+cold read x4: prompt 172471-185963 tok, cached 0, ttft 52.6-265.1s, decode after first byte 1.0-80.4 t/s per stream, summed 85, wall 267s, errors 0 []
+next turn (cached prefix + new tail) x4: prompt 172633-186170 tok, cached 185920, ttft 0.5-0.7s, decode after first byte 73.3-80.4 t/s per stream, summed 306, wall 6s, errors 0 []
+Mem:              62          31           0           2          33          30
+##### depth 2750000 1 15:41:47
+cold read x1: prompt 675577-675577 tok, cached 0, ttft 224.0-224.0s, decode after first byte 82.6-82.6 t/s per stream, summed 83, wall 226s, errors 0 []
+next turn (cached prefix + new tail) x1: prompt 675759-675759 tok, cached 675520, ttft 0.5-0.5s, decode after first byte 103.7-103.7 t/s per stream, summed 104, wall 4s, errors 0 []
+Mem:              62          32           1           2          31          30
+(EngineCore pid=6864) INFO 12-12 15:24:21 [gpu_worker.py:892] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9600 is equivalent to --gpu-memory-utilization=0.9578 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9622. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=6864) INFO 12-12 15:24:21 [kv_cache_utils.py:1218] XPU KV cache size: 978,861 tokens, Maximum concurrency for 800,000 tokens per request: 1.22x
+(EngineCore pid=7105) INFO 12-12 15:35:27 [gpu_worker.py:892] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9600 is equivalent to --gpu-memory-utilization=0.9578 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9622. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=7105) INFO 12-12 15:35:27 [kv_cache_utils.py:1218] XPU KV cache size: 930,413 tokens, Maximum concurrency for 800,000 tokens per request: 1.16x
+SHAPE_DONE
