@@ -3,7 +3,7 @@
 [← B70 vLLM Cookbook](../README.md)
 
 **We no longer serve this model.** [Nemotron 3.5 Lightning](../nemotron-3.5-lightning/README.md) replaced it behind our
-agents on 2026-10-26. The page is kept as it was on that day and is not updated.
+agents on 2026-10-26. The page is kept as it is and is no longer updated.
 
 A recipe for serving OpenAI's **[gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b)** (MXFP4) on **one Arc Pro
 B70 (32 GB)** with vLLM 0.32.0 XPU (0.31.0 until 2026-10-19; each number below says which) at 16 concurrent streams,
