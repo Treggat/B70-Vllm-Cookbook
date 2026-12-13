@@ -3,7 +3,7 @@
 [← recipe page](../README.md)
 
 This seat shares its engine, checkpoint, base patch and draft head with the
-[10-stream Qwen4 recipe](../../qwen4-35b-a3b/README.md). Build those first, following
+[10-stream Qwen4 recipe](../../qwen4-35b-a3b/README.md) (archived on 2026-12-13; its build steps are still current). Build those first, following
 [its RECIPE.md](../../qwen4-35b-a3b/docs/RECIPE.md): vLLM main at `0b77a0f7` for XPU in its own venv,
 `patches/patch_qwen4_b70.py` applied, the int4 checkpoint downloaded, and Qwen's MTP head made int4 with
 `scripts/quant_qwen4_mtp.py`. This page covers what the main-agent seat adds.
