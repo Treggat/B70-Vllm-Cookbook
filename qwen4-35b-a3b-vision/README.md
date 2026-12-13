@@ -1,4 +1,4 @@
-# Qwen4-35B-A3B as a main-agent seat on one Intel Arc Pro B70 (vLLM main, XPU)
+# Qwen4-35B-A3B with image input and an 850k window on one Intel Arc Pro B70 (vLLM main, XPU)
 
 [← B70 vLLM Cookbook](../README.md)
 
@@ -6,9 +6,10 @@
 4 streams, image input, one request may be up to 850,000 tokens, and a context pushed off the card comes back
 from an SSD in seconds. This is the seat for the agent a person talks to.
 
-The [10-stream Qwen4 recipe](../qwen4-35b-a3b/README.md) is the other setup of the same model, for many small agents: text
-only, 131k per request. The two share the engine, the checkpoint, the base patch and the draft head; build those
-from that recipe, then come back here.
+This recipe builds on the [10-stream Qwen4 recipe](../qwen4-35b-a3b/README.md), a setup of the same model for many small
+agents (text only, 131k per request). We stopped running that setup on 2026-12-13 and its page is archived, but its
+engine build, checkpoint steps, base patch and draft head are the ones this recipe uses and are still current. Build
+those from that page, then come back here.
 
 What is in it:
 
@@ -68,7 +69,7 @@ Step 1 is the 10-stream recipe's. Run steps 2 to 4 from this folder; `/opt/b70/v
 that step 1 builds.
 
 ```sh
-# 1. engine, checkpoint, base patch and int4 draft head: steps 1-3 of the 10-stream recipe's quick start
+# 1. engine, checkpoint, base patch and int4 draft head: steps 1-3 of the archived 10-stream recipe's quick start
 #    (../qwen4-35b-a3b/README.md)
 
 # 2. two more patches, applied once (each is idempotent and exits non-zero if an anchor moved)
@@ -111,7 +112,7 @@ reason and the offload setup. [docs/PITFALLS.md](docs/PITFALLS.md) has what brok
 | `results/2026-12-12/` | `speed/` (sweeps, depth, real sessions), `offload/` (needles, restores, profiles), `bakeoff/` (summaries; generated text removed) |
 
 The engine build, `patch_qwen4_b70.py`, `quant_qwen4_mtp.py` and the `speed.py`, `depth.py` and `kvsanity.py`
-benches live in the [10-stream recipe](../qwen4-35b-a3b/README.md#layout).
+benches live in the archived [10-stream recipe](../qwen4-35b-a3b/README.md#layout); we still use them from there.
 
 ## Credits
 
