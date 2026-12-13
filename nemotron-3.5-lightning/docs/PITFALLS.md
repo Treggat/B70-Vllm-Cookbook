@@ -10,6 +10,7 @@
 - **AWQ checkpoints with zero points get no XPU MoE backend.** The XPU int4 MoE path is symmetric only. Use a
   symmetric GPTQ / AutoRound / llm-compressor W4A16 checkpoint.
 - **NVIDIA's FP8 checkpoint (30.1 GB) leaves no room for KV** on a 32 GB card, and NVFP4 is NVIDIA-only.
+- **KV offload does not work on vLLM 0.32.0.** See [KV offload to a drive](#kv-offload-to-a-drive). Use vLLM main.
 - **`B70_TARGET_LMHEAD_FP8=1` does nothing on an unpatched venv.** Apply `patches/lmhead-fp8/` first; the log line
   `[B70] target lm_head fp8` tells you it is on.
 
@@ -42,7 +43,33 @@
   Mamba page), so each re-sent request computes its last partial block again: 10.1 s for 16 × 69k at 96.3% hit.
   `--prefix-match-unit 64` lets a hit end inside a block: 2.0 s at 99.9%. `--mamba-block-size` had no effect.
 - **Prefix caching and MTP both shrink the KV pool** (align mode keeps Mamba state per cached block; speculation keeps
-  it per draft position). The current config holds 114k per stream at 16.
+  it per draft position). The 0.32 config held 114k per stream at 16; with 10 streams the pool is 2.5M to 2.7M tokens.
+
+## Long windows
+
+- **vLLM warns that 400,000 is above the checkpoint's `max_position_embeddings` (262,144)** and still loads. NVIDIA's
+  card gives 1M as the model's limit, and a 326k prompt recalled 8 of 8 planted facts. We did not test 330k to 400k.
+- **A long window is a limit, not a reservation.** Ten streams of 400k do not fit: the pool is 2.7M tokens, so 6.8
+  streams at the full window. When the pool fills, vLLM preempts a stream and reads its prompt again.
+- **Raise the context setting in front of the server too.** Our router and our agent harness each keep their own
+  per-model context size. With the server at 400k and the harness still at 131k, the agents kept compacting at 131k.
+- **Compaction is what a short window costs.** At 131k, agent sessions that compacted three times or more finished 3
+  of 26 turns ([RESULTS](RESULTS.md#why-the-window-grew-compactions-131k-windowtsv)).
+- **A cold read that deep is slow:** 75 s for 217k and 150 s for 326k, one stream.
+
+## KV offload to a drive
+
+- **On vLLM 0.32.0 the offload flags hang the engine.** It loads and creates both tiers; on the first long prompt the
+  card-to-host copy (`swap_blocks_batch`) never returns and the server stops answering, at 98% CPU. We lost 12
+  minutes of serving before we noticed ([RESULTS](RESULTS.md#kv-offload-hangs-on-vllm-032-offload-hang-032pyspytxt)).
+  On vLLM main the same flags work.
+- **Put a time limit on the first deep request after you turn offload on**, and watch that the KV usage and the
+  offload folder keep moving. A hung engine still answers `/health`.
+- **Offload writes all the time and reads rarely.** Contexts are written as they are read: 37.4 GB written and 0.7 GB
+  read back in a 35-minute agent run where the pool never filled. Use a drive you can wear out and cap the folder.
+- **It takes host RAM:** about 7 GB less available with a 6 GiB RAM tier.
+- The disk-only spec, the RAM tier size, stale files in `/dev/shm` and the folder cap are covered in the Qwen4 vision
+  recipe's [pitfalls](../../qwen4-35b-a3b-vision/docs/PITFALLS.md#kv-offload-to-a-drive); they apply here unchanged.
 
 ## Speculative decoding
 

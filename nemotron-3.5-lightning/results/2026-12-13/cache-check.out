@@ -1,0 +1,10 @@
+# bench/cachecheck.py <server> nemotron, vLLM main 0b77a0f7, KV offload on, 2026-12-13
+prompt 15193 cached 15168 (cold run cached 0)  identical=True  
+prompt 15188 cached 15168 (cold run cached 0)  identical=True  
+prompt 15188 cached 15168 (cold run cached 0)  identical=True  
+prompt 15187 cached 15168 (cold run cached 0)  identical=True  
+prompt 15186 cached 15168 (cold run cached 0)  identical=True  
+prompt 15190 cached 15168 (cold run cached 0)  identical=True  
+prompt 15189 cached 15168 (cold run cached 0)  identical=True  
+prompt 15189 cached 15168 (cold run cached 0)  identical=True  
+IDENTICAL 8/8

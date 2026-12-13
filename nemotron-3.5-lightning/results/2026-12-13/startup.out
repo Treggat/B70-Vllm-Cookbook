@@ -1,0 +1,29 @@
+# Lines from the server log at load, one B70, W4A16 checkpoint, MTP-3 int4 head, fp8 lm_head, prefix caching with
+# --prefix-match-unit 64, --gpu-memory-utilization 0.93, fp8 KV. 2026-12-12/13.
+
+## vLLM 0.32.0, --max-num-seqs 10 --max-model-len 400000
+WARNING [model.py:2660] User-specified max_model_len (400000) is greater than the derived max_model_len (max_position_embeddings=262144.0 or model_max_length=None in model's config.json).
+INFO [kv_cache_utils.py:2327] XPU KV cache size: 2,494,915 tokens, Maximum concurrency for 400,000 tokens per request: 6.24x
+
+## vLLM 0.32.0, the same plus --kv-offloading-size 6 and the tiered fs spec (this is the config that hung, see offload-hang-0.32.pyspy.txt)
+INFO [kv_cache_utils.py:2327] XPU KV cache size: 2,610,169 tokens, Maximum concurrency for 400,000 tokens per request: 6.53x
+INFO [shared_offload_region.py:142] Created mmap file /dev/shm/vllm_offload_<engine id>.mmap (6.44 GB)
+INFO [scheduler.py:254] KV offloading: EAGLE/MTP draft attention groups [4] detected. The trailing chunk of these groups will be excluded from offloading due to volatility.
+INFO [spec.py:419] Created TieringOffloadingManager with primary tier (lru, 419 chunks) and 1 secondary tier(s)
+
+## vLLM main 0b77a0f7 (reports v0.1.dev1+g0b77a0f7d), --max-num-seqs 10 --max-model-len 400000, no offload
+INFO [vllm_plugin.py:90] nemoeffort: budgets {'minimal': 512, 'low': 2048, 'medium': 4096, 'high': 8192}, default 8192, patched: ChatCompletionRequest.to_sampling_params
+INFO [compressed_tensors_moe.py:171] Using CompressedTensorsWNA16MoEMethod
+[B70] target lm_head fp8: 131072x2688, fp16 freed
+INFO [utils.py:412]   moe       |    23 | XPUExpertsWNA16 [w=int4, a=none] | model.layers.[1-51 (23)].mixer.experts.routed_experts
+INFO [model_runner.py:465] Model loading took 16.97 GiB memory and 63.340604 seconds
+INFO [interface.py:1215] Setting attention block size to 4288 tokens to ensure that attention page size is >= mamba page size.
+INFO [kv_cache_utils.py:1218] XPU KV cache size: 2,661,016 tokens, Maximum concurrency for 400,000 tokens per request: 6.65x
+
+## vLLM main 0b77a0f7, the same plus KV offload (what we run)
+INFO [kv_cache_utils.py:1218] XPU KV cache size: 2,728,813 tokens, Maximum concurrency for 400,000 tokens per request: 6.82x
+INFO [spec.py:481] Created secondary tier #0 (fs)
+INFO [spec.py:525] Created TieringOffloadingManager with primary tier (lru, 419 chunks) and 1 secondary tier(s)
+
+## tool call on the serving launcher, reasoning_effort low, one request
+finish tool_calls | tool_calls [{"type": "function", "function": {"name": "get_weather", "arguments": "{\"city\": \"Denver\"}"}}] | usage {'prompt_tokens': 278, 'total_tokens': 324, 'completion_tokens': 46}
