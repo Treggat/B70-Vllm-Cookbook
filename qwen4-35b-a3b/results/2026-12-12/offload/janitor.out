@@ -1,0 +1,11 @@
+chars/token 2.17
+{'tag': 'needle 60000', 'prompt': 63380, 'cached': 0, 'out': 516, 'ttft': 17.4, 'wall': 21.1, 'err': None}
+NEEDLES 60000: 8/8 missed=[]
+51
+46
+2
+--- restart with 5 files deleted
+chars/token 2.17
+{'tag': 'needle 60000', 'prompt': 63380, 'cached': 0, 'out': 506, 'ttft': 16.4, 'wall': 19.7, 'err': None}
+NEEDLES 60000: 8/8 missed=[]
+JAN_DONE

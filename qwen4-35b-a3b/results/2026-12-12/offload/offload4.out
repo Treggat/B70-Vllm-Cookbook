@@ -1,0 +1,27 @@
+chars/token 2.17
+{'tag': 'needle 400000', 'prompt': 433989, 'cached': 0, 'out': 590, 'ttft': 119.3, 'wall': 123.8, 'err': None}
+NEEDLES 400000: 8/8 missed=[]
+{'tag': 'needle 675000', 'prompt': 735964, 'cached': 0, 'out': 427, 'ttft': 215.0, 'wall': 218.3, 'err': None}
+NEEDLES 675000: 8/8 missed=[]
+8356	/kvcache
+--- restart
+chars/token 2.17
+{'tag': 'needle 400000', 'prompt': 433989, 'cached': 433984, 'out': 247, 'ttft': 35.1, 'wall': 37.0, 'err': None}
+NEEDLES 400000: 8/8 missed=[]
+{'tag': 'needle 675000', 'prompt': 735964, 'cached': 735936, 'out': 434, 'ttft': 75.9, 'wall': 79.4, 'err': None}
+NEEDLES 675000: 8/8 missed=[]
+vllm:kv_offload_total_bytes_total{engine="0",model_name="qwen4",transfer_type="CPU_to_GPU"} 8.237047808e+09
+vllm:kv_offload_total_bytes_total{engine="0",model_name="qwen4",transfer_type="GPU_to_CPU"} 0.0
+vllm:kv_offload_total_bytes_created{engine="0",model_name="qwen4",transfer_type="CPU_to_GPU"} 1.7971211890690827e+09
+vllm:kv_offload_total_bytes_created{engine="0",model_name="qwen4",transfer_type="GPU_to_CPU"} 1.7971211890691323e+09
+vllm:kv_offload_total_time_total{engine="0",model_name="qwen4",transfer_type="CPU_to_GPU"} 8.777858176999999
+vllm:kv_offload_total_time_total{engine="0",model_name="qwen4",transfer_type="GPU_to_CPU"} 0.0
+vllm:kv_offload_total_time_created{engine="0",model_name="qwen4",transfer_type="CPU_to_GPU"} 1.7971211890690901e+09
+vllm:kv_offload_total_time_created{engine="0",model_name="qwen4",transfer_type="GPU_to_CPU"} 1.7971211890691385e+09
+(EngineCore pid=1280) INFO 12-12 17:08:59 [kv_cache_utils.py:1218] XPU KV cache size: 936,175 tokens, Maximum concurrency for 850,000 tokens per request: 1.10x
+(EngineCore pid=1280) INFO 12-12 17:09:13 [spec.py:525] Created TieringOffloadingManager with primary tier (lru, 516 chunks) and 1 secondary tier(s)
+(EngineCore pid=1459) INFO 12-12 17:19:35 [gpu_worker.py:892] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9600 is equivalent to --gpu-memory-utilization=0.9578 without CUDA graph memory profi
+(EngineCore pid=1459) INFO 12-12 17:19:35 [kv_cache_utils.py:1218] XPU KV cache size: 936,175 tokens, Maximum concurrency for 850,000 tokens per request: 1.10x
+(EngineCore pid=1459) INFO 12-12 17:19:48 [spec.py:525] Created TieringOffloadingManager with primary tier (lru, 516 chunks) and 1 secondary tier(s)
+Mem:              62          50           0           9          21          12
+OFF4_DONE

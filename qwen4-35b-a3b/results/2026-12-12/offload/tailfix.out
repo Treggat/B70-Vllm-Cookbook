@@ -1,0 +1,13 @@
+--- restore 434k (stored earlier)
+chars/token 2.17
+{'tag': 'needle 400000', 'prompt': 433989, 'cached': 433984, 'out': 431, 'ttft': 10.3, 'wall': 13.3, 'err': None}
+NEEDLES 400000: 8/8 missed=[]
+--- store 736k
+chars/token 2.17
+{'tag': 'needle 675000', 'prompt': 735964, 'cached': 0, 'out': 431, 'ttft': 217.0, 'wall': 220.4, 'err': None}
+NEEDLES 675000: 8/8 missed=[]
+--- restore 736k after restart
+chars/token 2.17
+{'tag': 'needle 675000', 'prompt': 735964, 'cached': 735936, 'out': 434, 'ttft': 17.8, 'wall': 21.3, 'err': None}
+NEEDLES 675000: 8/8 missed=[]
+TAIL_DONE

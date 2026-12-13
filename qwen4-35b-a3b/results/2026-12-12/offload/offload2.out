@@ -1,0 +1,13 @@
+chars/token 2.17
+{'tag': 'A warm (needle question)', 'prompt': 735964, 'cached': 0, 'out': 427, 'ttft': 217.0, 'wall': 220.3, 'err': None}
+{'tag': 'A long gen during B 60k', 'prompt': 735984, 'cached': 735936, 'out': 3500, 'ttft': 0.4, 'wall': 48.2, 'err': None}
+{'tag': 'B 60k', 'prompt': 63150, 'cached': 0, 'out': 168, 'ttft': 18.4, 'wall': 20.3, 'err': None}
+{'tag': 'A long gen during B 300k', 'prompt': 735984, 'cached': 735936, 'out': 3500, 'ttft': 1.3, 'wall': 32.2, 'err': None}
+{'tag': 'B 300k', 'prompt': 324006, 'cached': 0, 'out': 134, 'ttft': 110.0, 'wall': 111.1, 'err': None}
+{'tag': 'A after newcomers (needle question)', 'prompt': 735964, 'cached': 0, 'out': 435, 'ttft': 216.5, 'wall': 219.9, 'err': None}
+NEEDLES after: 8/8 missed=[]
+(EngineCore pid=157) WARNING 12-12 16:27:34 [spec.py:539] Secondary-tier KV is only valid for engines with the same parallel configuration; sharing it across TP sizes needs canonical_layout=true in kv_connector_extra_config, parallelism-agnostic KV cache layer
+7.6G	/kvcache
+557
+Mem:              62          36           0           6          32          26
+OFF2_DONE

@@ -27,6 +27,8 @@ This page covers:
 - serving: the engine, the checkpoint, the patch, the draft layer, the flags ([docs/RECIPE.md](docs/RECIPE.md))
 - every measurement, the profile, and what we tried and dropped ([docs/RESULTS.md](docs/RESULTS.md))
 - what to watch for ([docs/PITFALLS.md](docs/PITFALLS.md))
+- a second config for one large conversation: 4 streams, image input, 850k tokens per request and KV offload to an
+  SSD ([docs/VISION-SEAT.md](docs/VISION-SEAT.md))
 
 ## Results
 
@@ -91,6 +93,23 @@ Read it like this:
   are thinking runs that hit the token cap with no answer, not repeated text.
 - **One engine crash in a one-hour soak**, cause unknown ([docs/RESULTS.md](docs/RESULTS.md#soak)).
 
+### The vision seat: 4 streams, images, 850k per request
+
+A second config of the same engine and checkpoint, measured 2026-12-12: image input on, 4 streams, a request of up
+to 850,000 tokens on a 936,175-token pool, 4 draft tokens, and KV offload to a SATA SSD. Single runs. The setup,
+every table and its raw file are in [docs/VISION-SEAT.md](docs/VISION-SEAT.md).
+
+| measure | result |
+|---|---|
+| decode, one stream, real agent session writing code | 124 t/s (2.70 of 4 draft tokens accepted per step) |
+| decode, one stream, real session of discussion and reasoning | 92 t/s (1.79 accepted per step) |
+| decode, one stream, five UI screenshots described | 105 t/s |
+| eight hidden notes found at 216k / 434k / 736k tokens | 8 of 8 each |
+| next turn behind 4 × 172-186k of context | 73-80 t/s per stream, first token in 0.5-0.7 s |
+| a 735,964-token context used again after it was pushed off the card | restored in 6.2 s; 212 s to recompute |
+| the same context after an engine restart | restored in 17.8 s; 217 s to recompute |
+| graded questions | 615 of 700 (87.9%) |
+
 ## Quick start
 
 Run these from this folder (`qwen4-35b-a3b/`) on a Linux box with a B70 and the Level Zero runtime.
@@ -135,6 +154,14 @@ else, change the path in `serve/qwen4.extra`. Thinking is on by default; `reason
 | `bench/speed.py` | short-prompt decode at N streams |
 | `bench/depth.py` | long distinct prompts read cold, then a follow-up turn on the cached prefix |
 | `bench/kvsanity.py` | sane-or-broken check: tells normal text from the degenerate text a broken cache format produces |
+| `serve/serve-qwen4-vision.sh`, `serve/qwen4-vision.extra.example` | the vision seat: launcher with image input, 4 streams, the draft trim switch and the offload helpers; its flags (copy to `qwen4-vision.extra`) |
+| `patches/patch_qwen4_drafttrim.py` | the MTP draft head scores a trimmed vocabulary, working with the fp8 output head; off unless `B70_DRAFT_VOCAB` is set |
+| `patches/patch_offload_tailscan.py` | stops the scheduler's per-step lookup rescan while a KV restore is in flight |
+| `scripts/kv-janitor.sh`, `scripts/kv-shm-clean.sh` | size cap for the KV offload folder; frees the offload RAM tier when the engine exits |
+| `bench/needle.py` | eight hidden notes at depth, and a second request arriving during a large session |
+| `bench/snap.sh` | one line of engine counters: decode speed and draft acceptance over any interval |
+| `docs/VISION-SEAT.md` | the vision seat: setup, flags, KV offload and every measurement |
+| `results/2026-12-12/` | the vision seat: `speed/` (sweeps, depth, real sessions), `offload/` (needles, restores, profiles), `bakeoff/` (summaries) |
 | `results/2026-12-11/` | pool ladder, draft sweeps, n-gram table modes, depth runs, checks, graded and honesty summaries, the soak |
 
 ## Credits
@@ -144,8 +171,9 @@ else, change the path in `serve/qwen4.extra`. Thinking is on by default; `reason
   int4 checkpoint with the fp8 n-gram table, built and measured on an Arc Pro B70, and for documenting which vLLM
   changes XPU needs.
 - **[Vcvzgbzz/qwen4-35b-3Ab-b70-cookbook](https://github.com/Vcvzgbzz/qwen4-35b-3Ab-b70-cookbook)** (MIT) for
-  finding that the 12-08 MTP head is worth swapping in, for the effort-name patch we apply, and for the stock fp8
-  head flag we have not switched to yet.
+  finding that the 12-08 MTP head is worth swapping in, for the effort-name patch we apply, for the stock fp8
+  head flag we have not switched to yet, and for the draft vocabulary trim and the state-precision finding used on
+  the vision seat (our trim patch is a rewrite for the fp8 output head).
 - **[riceharvest/b70-qwen38-cookbook](https://github.com/riceharvest/b70-qwen38-cookbook)** (MIT) for the fp8 output
   head helper inside `patches/patch_qwen4_b70.py`, and for the embeddings-in-host-RAM idea.
 - **[vLLM](https://github.com/vllm-project/vllm)** (Apache-2.0) for the Qwen4 XPU backend, the nvfp4 KV cache, the
@@ -155,7 +183,7 @@ else, change the path in `serve/qwen4.extra`. Thinking is on by default; `reason
   [MMLU](https://huggingface.co/datasets/cais/mmlu), [CommonsenseQA](https://huggingface.co/datasets/tau/commonsense_qa),
   and Liquid AI's [antidoom-mix-v1.0](https://huggingface.co/datasets/LiquidAI/antidoom-mix-v1.0) for the loop test.
 - **Claude** (Anthropic, through Claude Code): brought the model up, ported the patches, wrote the converter and the
-  row cache, ran every measurement and wrote this page.
+  row cache, ran every measurement, judged the vision seat's honesty sets and wrote this page.
 
 ## License
 

@@ -1,0 +1,24 @@
+Engine counters around real agent-harness sessions, 2026-12-12, one stream, 4 streams configured, vision seat.
+Taken with bench/snap.sh before and after each task. decode t/s = d(gen) / d(decode_s); accepted per step = d(acc) / d(drafts).
+pos = cumulative accepted draft tokens by draft position.
+
+== 4 draft tokens, coding task (cache module + pytest suite + README), counters were not reset
+before  gen=18651 decode_s=203.5 prefill_s=56.3 prompt=922715 drafts=6687 acc=11990 pos= 4717.0 3228.0 2332.0 1713.0 reqs=32
+after   gen=23550 decode_s=243.0 prefill_s=71.9 prompt=1512584 drafts=8016 acc=15575 pos= 5826.0 4161.0 3157.0 2431.0 reqs=48
+        4,899 tokens / 39.5 s = 124 t/s; 3,585 / 1,329 = 2.70 accepted per step; by position 83% 70% 62% 54%
+The "before" line is itself the owner's own chat on 4 drafts (discussion and reasoning):
+        18,651 tokens / 203.5 s = 92 t/s; 11,990 / 6,687 = 1.79 accepted per step; by position 71% 48% 35% 26%
+
+== 3 draft tokens, same task in a fresh chat, counters reset by the reload
+start   gen=50 decode_s=0.5 prefill_s=0.2 prompt=49 drafts=19 acc=33 pos= 13.0 10.0 10.0 reqs=1
+after   gen=8025 decode_s=73.9 prefill_s=28.1 prompt=843649 drafts=2532 acc=5502 pos= 2125.0 1813.0 1564.0 reqs=21
+        7,975 tokens / 73.4 s = 109 t/s; 5,469 / 2,513 = 2.18 accepted per step; by position 84% 72% 62%
+
+== 2 draft tokens (capture sizes [1,2,3,4,6,8,9,12]), same task: broken, cancelled
+        gen=7346 drafts=7314 acc=31: the reply was one word repeated; almost no draft accepted. Not investigated.
+
+== 4 draft tokens, five UI screenshots in one prompt through the harness
+before  gen=750998 decode_s=10425.7 prefill_s=408.1 prompt=423533 drafts=240243 acc=511422 pos= 184589.0 138554.0 105770.0 82509.0 reqs=1346
+after   gen=752435 decode_s=10439.4 prefill_s=431.5 prompt=457500 drafts=240715 acc=512387 pos= 184934.0 138816.0 105969.0 82668.0 reqs=1347
+        1,437 tokens / 13.7 s = 105 t/s; 965 / 472 = 2.04 accepted per step; by position 73% 56% 42% 34%
+        prompt 33,967 tokens (harness system prompt and tools plus 5 images), first token after 24 s

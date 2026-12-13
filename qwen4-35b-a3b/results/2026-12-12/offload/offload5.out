@@ -1,0 +1,13 @@
+chars/token 2.17
+{'tag': 'A warm (needle question)', 'prompt': 735964, 'cached': 735936, 'out': 427, 'ttft': 0.4, 'wall': 3.6, 'err': None}
+{'tag': 'A long gen during B 60k', 'prompt': 735984, 'cached': 735936, 'out': 3500, 'ttft': 0.5, 'wall': 47.8, 'err': None}
+{'tag': 'B 60k', 'prompt': 63150, 'cached': 0, 'out': 144, 'ttft': 17.3, 'wall': 18.9, 'err': None}
+{'tag': 'A long gen during B 300k', 'prompt': 735984, 'cached': 735936, 'out': 3500, 'ttft': 0.4, 'wall': 28.8, 'err': None}
+{'tag': 'B 300k', 'prompt': 324006, 'cached': 0, 'out': 142, 'ttft': 110.2, 'wall': 111.2, 'err': None}
+{'tag': 'A after newcomers (needle question)', 'prompt': 735964, 'cached': 735936, 'out': 235, 'ttft': 67.8, 'wall': 69.6, 'err': None}
+NEEDLES after: 8/8 missed=[]
+vllm:kv_offload_total_bytes_total{engine="0",model_name="qwen4",transfer_type="CPU_to_GPU"} 1.3476159488e+10
+vllm:kv_offload_total_bytes_total{engine="0",model_name="qwen4",transfer_type="GPU_to_CPU"} 2.76508672e+09
+Mem:              62          50           0           9          21          12
+10993	/kvcache
+OFF5_DONE

@@ -1,0 +1,50 @@
+##### n4 K=4 kv=nvfp4 maxlen=800000 sizes=[1,2,4,5,8,10,15,20] 14:45:07
+streams 1: 50 tok, wall 295.4s, summed 0.2 t/s, per-stream decode after first byte 134.0-134.0 t/s, ttft 295.01s
+streams 1: 600 tok, wall 4.7s, summed 128.3 t/s, per-stream decode after first byte 132.4-132.4 t/s, ttft 0.14s
+streams 4: 2400 tok, wall 7.4s, summed 323.9 t/s, per-stream decode after first byte 84.7-97.0 t/s, ttft 0.32s
+cold read x1: prompt 111847-111847 tok, cached 0, ttft 40.6-40.6s, decode after first byte 93.9-93.9 t/s per stream, summed 94, wall 42s, errors 0 []
+next turn (cached prefix + new tail) x1: prompt 112048-112048 tok, cached 111808, ttft 0.2-0.2s, decode after first byte 141.3-141.3 t/s per stream, summed 141, wall 3s, errors 0 []
+(EngineCore pid=5701) INFO 12-12 14:50:02 [gpu_worker.py:878] Available KV cache memory: 6.49 GiB
+(EngineCore pid=5701) INFO 12-12 14:50:02 [kv_cache_utils.py:1218] XPU KV cache size: 979,945 tokens, Maximum concurrency for 800,000 tokens per request: 1.22x
+vllm:spec_decode_num_drafts_total 921.0;vllm:spec_decode_num_accepted_tokens_total 2713.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 834.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos1 726.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos2 622.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos3 531.0;
+##### n5 K=5 kv=nvfp4 maxlen=800000 sizes=[1,2,4,6,8,12,18,24] 14:51:15
+streams 1: 50 tok, wall 285.2s, summed 0.2 t/s, per-stream decode after first byte 128.4-128.4 t/s, ttft 284.78s
+streams 1: 600 tok, wall 4.8s, summed 125.1 t/s, per-stream decode after first byte 129.2-129.2 t/s, ttft 0.15s
+streams 4: 2400 tok, wall 7.8s, summed 309.2 t/s, per-stream decode after first byte 79.3-92.2 t/s, ttft 0.19s
+cold read x1: prompt 111845-111845 tok, cached 0, ttft 40.6-40.6s, decode after first byte 99.8-99.8 t/s per stream, summed 100, wall 42s, errors 0 []
+next turn (cached prefix + new tail) x1: prompt 112049-112049 tok, cached 111808, ttft 0.2-0.2s, decode after first byte 117.7-117.7 t/s per stream, summed 118, wall 4s, errors 0 []
+(EngineCore pid=5932) INFO 12-12 14:56:01 [gpu_worker.py:878] Available KV cache memory: 6.49 GiB
+(EngineCore pid=5932) INFO 12-12 14:56:01 [kv_cache_utils.py:1218] XPU KV cache size: 972,043 tokens, Maximum concurrency for 800,000 tokens per request: 1.22x
+vllm:spec_decode_num_drafts_total 870.0;vllm:spec_decode_num_accepted_tokens_total 2771.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 768.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos1 646.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos2 540.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos3 448.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos4 369.0;
+SWEEP_DONE
+##### t4 K=4 kv=nvfp4 maxlen=800000 sizes=[1,2,4,5,8,10,15,20] 14:57:16
+streams 1: 50 tok, wall 287.1s, summed 0.2 t/s, per-stream decode after first byte 139.3-139.3 t/s, ttft 286.79s
+streams 1: 600 tok, wall 4.5s, summed 134.1 t/s, per-stream decode after first byte 138.8-138.8 t/s, ttft 0.15s
+streams 4: 2400 tok, wall 7.6s, summed 317.2 t/s, per-stream decode after first byte 83.1-98.8 t/s, ttft 0.34s
+cold read x1: prompt 111913-111913 tok, cached 0, ttft 40.7-40.7s, decode after first byte 100.1-100.1 t/s per stream, summed 100, wall 42s, errors 0 []
+next turn (cached prefix + new tail) x1: prompt 112112-112112 tok, cached 111872, ttft 0.2-0.2s, decode after first byte 140.8-140.8 t/s per stream, summed 141, wall 3s, errors 0 []
+(EngineCore pid=6163) INFO 12-12 15:02:04 [gpu_worker.py:878] Available KV cache memory: 6.48 GiB
+(EngineCore pid=6163) INFO 12-12 15:02:04 [kv_cache_utils.py:1218] XPU KV cache size: 978,861 tokens, Maximum concurrency for 800,000 tokens per request: 1.22x
+vllm:spec_decode_num_drafts_total 949.0;vllm:spec_decode_num_accepted_tokens_total 2680.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 834.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos1 712.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos2 615.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos3 519.0;
+##### t5 K=5 kv=nvfp4 maxlen=800000 sizes=[1,2,4,6,8,12,18,24] 15:03:17
+streams 1: 50 tok, wall 288.2s, summed 0.2 t/s, per-stream decode after first byte 131.2-131.2 t/s, ttft 287.85s
+streams 1: 600 tok, wall 4.3s, summed 140.1 t/s, per-stream decode after first byte 145.4-145.4 t/s, ttft 0.16s
+streams 4: 2400 tok, wall 7.5s, summed 321.7 t/s, per-stream decode after first byte 84.6-93.9 t/s, ttft 0.37s
+cold read x1: prompt 111899-111899 tok, cached 0, ttft 40.6-40.6s, decode after first byte 91.8-91.8 t/s per stream, summed 92, wall 42s, errors 0 []
+next turn (cached prefix + new tail) x1: prompt 112058-112058 tok, cached 111872, ttft 0.2-0.2s, decode after first byte 121.5-121.5 t/s per stream, summed 122, wall 2s, errors 0 []
+(EngineCore pid=6394) INFO 12-12 15:08:06 [gpu_worker.py:878] Available KV cache memory: 6.48 GiB
+(EngineCore pid=6394) INFO 12-12 15:08:06 [kv_cache_utils.py:1218] XPU KV cache size: 970,967 tokens, Maximum concurrency for 800,000 tokens per request: 1.21x
+vllm:spec_decode_num_drafts_total 820.0;vllm:spec_decode_num_accepted_tokens_total 2618.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos0 727.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos1 605.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos2 517.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos3 426.0;vllm:spec_decode_num_accepted_tokens_per_pos_total pos4 343.0;
+SWEEP_DONE
+TRIM_LOG
+[B70] target lm_head fp8: 248320x2048, fp16 freed
+[B70] draft vocab trim: 98816 of 248320 rows (fp8), 0.20 GB per draft read
+[B70] PLE cache hits 57554 misses 145398
+[B70] PLE cache hits 137364 misses 279945
+[B70] PLE cache hits 225379 misses 414776
+[B70] target lm_head fp8: 248320x2048, fp16 freed
+[B70] draft vocab trim: 98816 of 248320 rows (fp8), 0.20 GB per draft read
+[B70] PLE cache hits 62180 misses 145661
+[B70] PLE cache hits 141898 misses 280421
+[B70] PLE cache hits 228701 misses 415015
+TRIMRUN_DONE

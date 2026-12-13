@@ -1,0 +1,46 @@
+streams 1: 50 tok, wall 263.2s, summed 0.2 t/s, per-stream decode after first byte 153.3-153.3 t/s, ttft 262.89s
+cold read x4: prompt 50988-60592 tok, cached 0, ttft 31.3-101.7s, decode after first byte 2.5-69.1 t/s per stream, summed 84, wall 104s, errors 0 []
+next turn (cached prefix + new tail) x4: prompt 51155-60803 tok, cached 60480, ttft 0.4-0.7s, decode after first byte 81.8-94.2 t/s per stream, summed 350, wall 6s, errors 0 []
+all samples 2188
+ 87.5%  EngineCoreProc.run_engine_core (vllm/v1/engine/core.py)
+ 87.5%  fault_tolerant_wrapper.<locals>.run_with_fault_tolerance (vllm/v1/fault_tolerance/engine_core_sentinel.py)
+ 87.5%  EngineCoreProc.run_busy_loop (vllm/v1/engine/core.py)
+ 87.5%  EngineCoreProc._process_engine_step (vllm/v1/engine/core.py)
+ 87.5%  EngineCore.step_with_batch_queue (vllm/v1/engine/core.py)
+ 87.3%  UniProcExecutor.collective_rpc (vllm/v1/executor/uniproc_executor.py)
+ 87.3%  run_method (vllm/v1/serial_utils.py)
+ 86.5%  UniProcExecutor.execute_model (vllm/v1/executor/uniproc_executor.py)
+ 86.5%  WorkerWrapperBase.execute_model (vllm/v1/worker/worker_base.py)
+ 86.5%  start_iteration_timing.<locals>.wrapper (vllm/v1/worker/iteration_timing.py)
+ 86.5%  Worker.execute_model (vllm/v1/worker/gpu_worker.py)
+ 86.5%  GPUModelRunner.execute_model (vllm/v1/worker/gpu/model_runner.py)
+ 54.2%  ActiveKVConnector.handle_preemptions (vllm/v1/worker/gpu/kv_connector.py)
+ 54.2%  OffloadingConnector.handle_preemptions (vllm/distributed/kv_transfer/kv_connector/v1/offloading_connector.py)
+ 54.2%  OffloadingConnectorWorker.handle_preemptions (vllm/distributed/kv_transfer/kv_connector/v1/offloading/worker.py)
+ 54.2%  CPUOffloadingWorker.submit_store (vllm/v1/kv_offload/cpu/worker.py)
+ 54.2%  SingleDirectionOffloadingHandler.transfer_async (vllm/v1/kv_offload/cpu/worker.py)
+ 54.2%  TorchCopyStream.submit (vllm/v1/kv_offload/cpu/engines/torch.py)
+ 54.2%  swap_blocks_batch (vllm/_custom_ops.py)
+ 23.8%  Qwen4ExpModelState.prepare_inputs (vllm/models/qwen4_exp/xpu/model_state.py)
+ 23.8%  stage_host_rows (vllm/models/qwen4_exp/xpu/ngram_embedding.py)
+ 23.7%  Qwen4ExpPLEHostStagedEmbedding.stage_rows (vllm/models/qwen4_exp/xpu/host_staged_embedding.py)
+ 23.5%  Qwen4ExpPLEDiskOffloadEmbedding._gather_host_rows (vllm/models/qwen4_exp/xpu/ngram_embedding.py)
+ 23.0%  Qwen4ExpPLEDiskOffloadEmbedding._read_rows (vllm/models/qwen4_exp/xpu/ngram_embedding.py)
+ 21.1%  Qwen4ExpPLEDiskOffloadEmbedding._b70_read_plain (vllm/models/qwen4_exp/xpu/ngram_embedding.py)
+ 10.6%  DualQueueThreadPool._worker (vllm/v1/kv_offload/tiering/fs/thread_pool.py)
+  7.1%  Qwen4ExpDecoderLayer.forward (vllm/models/qwen4_exp/xpu/model.py)
+  6.8%  Qwen4ExpForConditionalGeneration.forward (vllm/models/qwen4_exp/xpu/model.py)
+  6.8%  Qwen4ExpModel.forward (vllm/models/qwen4_exp/xpu/model.py)
+store_bytes=261955584
+store_time=0.460675053
+tiering_write_bytes:('1:fs',)=174637056
+tiering_write_time:('1:fs',)=0.6426282389948028
+store_bytes=174637056
+store_time=0.06201900999999999
+tiering_write_bytes:('1:fs',)=261955584
+tiering_write_time:('1:fs',)=2.675248969011591
+store_bytes=611229696
+store_time=0.202930833
+tiering_write_bytes:('1:fs',)=698548224
+tiering_write_time:('1:fs',)=5.572121954995964
+PROF2_DONE

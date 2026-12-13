@@ -1,0 +1,17 @@
+chars/token 2.17
+{'tag': 'needle 200000', 'prompt': 215764, 'cached': 0, 'out': 449, 'ttft': 55.2, 'wall': 58.1, 'err': None}
+NEEDLES 200000: 8/8 missed=[]
+{'tag': 'needle 400000', 'prompt': 433989, 'cached': 0, 'out': 245, 'ttft': 116.9, 'wall': 118.7, 'err': None}
+NEEDLES 400000: 8/8 missed=[]
+{'tag': 'needle 675000', 'prompt': 735964, 'cached': 0, 'out': 431, 'ttft': 212.0, 'wall': 215.5, 'err': None}
+NEEDLES 675000: 8/8 missed=[]
+##### second 16:12:39
+chars/token 2.17
+{'tag': 'A warm (needle question)', 'prompt': 735964, 'cached': 735936, 'out': 436, 'ttft': 0.6, 'wall': 4.1, 'err': None}
+{'tag': 'A long gen during B 60k', 'prompt': 735984, 'cached': 735936, 'out': 3500, 'ttft': 0.7, 'wall': 47.0, 'err': None}
+{'tag': 'B 60k', 'prompt': 63150, 'cached': 0, 'out': 193, 'ttft': 16.1, 'wall': 18.6, 'err': None}
+{'tag': 'A long gen during B 300k', 'prompt': 735984, 'cached': 735936, 'out': 3500, 'ttft': 0.4, 'wall': 37.4, 'err': None}
+{'tag': 'B 300k', 'prompt': 324006, 'cached': 0, 'out': 145, 'ttft': 114.5, 'wall': 115.6, 'err': None}
+{'tag': 'A after newcomers (needle question)', 'prompt': 735964, 'cached': 0, 'out': 426, 'ttft': 212.0, 'wall': 215.3, 'err': None}
+NEEDLES after: 8/8 missed=[]
+NEEDLE_DONE
