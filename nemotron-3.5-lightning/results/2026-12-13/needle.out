@@ -1,0 +1,33 @@
+# ../../qwen4-35b-a3b-vision/bench/needle.py needles <target tokens>, straight at the server, one request at a time,
+# temperature 0.2, thinking on. 8 planted facts per prompt. ttft and wall in seconds. 2026-12-12/13, single runs.
+# The script sizes prompts from a chars/token probe (2.26 here); "390000" came out above the 400,000 limit and was refused.
+
+## vLLM 0.32.0, 10 streams, --max-model-len 400000, no offload (pool 2,494,915)
+{'tag': 'needle 200000', 'prompt': 217017, 'cached': 0, 'out': 1363, 'ttft': 75.0, 'wall': 83.4, 'err': None}
+NEEDLES 200000: 8/8 missed=[]
+{'tag': 'needle 300000', 'prompt': 326332, 'cached': 0, 'out': 846, 'ttft': 150.1, 'wall': 155.8, 'err': None}
+NEEDLES 300000: 8/8 missed=[]
+{'tag': 'needle 390000', 'prompt': None, 'cached': None, 'out': None, 'ttft': None, 'wall': 0.6, 'err': "<HTTPError 400: 'Bad Request'>"}
+
+## vLLM main 0b77a0f7, same flags, no offload (pool 2,661,016)
+{'tag': 'needle 200000', 'prompt': 217017, 'cached': 0, 'out': 643, 'ttft': 71.2, 'wall': 74.7, 'err': None}
+NEEDLES 200000: 8/8 missed=[]
+
+## vLLM main 0b77a0f7, KV offload on (pool 2,728,813): cold read, the context is written to the drive
+{'tag': 'needle 200000', 'prompt': 217017, 'cached': 0, 'out': 896, 'ttft': 76.1, 'wall': 81.0, 'err': None}
+NEEDLES 200000: 8/8 missed=[]
+# 30 s later: offload folder 997M, 70 files
+vllm:kv_offload_total_bytes_total{transfer_type="GPU_to_CPU"} 1.010409472e+09
+vllm:kv_offload_total_time_total{transfer_type="GPU_to_CPU"} 5.1406596350000004
+vllm:kv_offload_size_count{transfer_type="GPU_to_CPU"} 60.0
+
+## server stopped and started again (the card's own cache is empty, the files on the drive are kept), same prompt
+{'tag': 'needle 200000', 'prompt': 217017, 'cached': 216960, 'out': 696, 'ttft': 2.9, 'wall': 6.6, 'err': None}
+NEEDLES 200000: 8/8 missed=[]
+vllm:kv_offload_total_bytes_total{transfer_type="CPU_to_GPU"} 9.60479232e+08
+vllm:kv_offload_total_time_total{transfer_type="CPU_to_GPU"} 0.625916354
+vllm:kv_offload_size_count{transfer_type="CPU_to_GPU"} 2.0
+
+## a second launcher (the serving one) started on the same folder, same prompt
+{'tag': 'needle 200000', 'prompt': 217017, 'cached': 216960, 'out': 789, 'ttft': 3.0, 'wall': 7.3, 'err': None}
+NEEDLES 200000: 8/8 missed=[]

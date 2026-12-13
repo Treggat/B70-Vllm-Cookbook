@@ -1,0 +1,17 @@
+# start_utc  window  steps  compactions  seconds  turn_end
+06:39:58Z	400000	12	0	680	completed
+06:39:58Z	400000	13	0	510	completed
+06:39:58Z	400000	13	0	923	completed
+06:39:58Z	400000	20	0	358	completed
+06:39:58Z	400000	32	0	413	completed
+06:39:58Z	400000	39	0	453	completed
+06:46:49Z	400000	15	0	1258	completed
+06:47:23Z	400000	35	0	1735	completed
+06:47:57Z	400000	45	0	874	completed
+06:48:50Z	400000	12	0	696	completed
+06:51:42Z	400000	30	0	1053	completed
+06:55:46Z	400000	17	0	1085	completed
+07:00:43Z	400000	42	0	640	completed
+07:02:59Z	400000	27	0	1018	completed
+07:08:07Z	400000	9	0	575	completed
+07:09:43Z	400000	9	0	546	completed

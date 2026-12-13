@@ -1,0 +1,8 @@
+# ../../gpt-oss-20b/bench/tool_flow.py <server> nemotron --sessions 6 --turns 8, vLLM main 0b77a0f7, KV offload on, 2026-12-13
+[s5]   9.5s t1:read t2:edit t3:read t4:edit t5:read t6:grep t7:edit t8:read
+[s2]  10.4s t1:grep t2:read t3:write t4:read t5:write t6:read t7:bash t8:read
+[s1]  11.7s t1:read t2:edit t3:bash t4:bash t5:bash t6:bash t7:bash t8:bash
+[s0]  12.8s t1:write t1:write t2:bash t3:bash t4:bash t5:bash t6:bash t7:final(stop)
+[s4]  24.9s t1:write t2:write t3:bash t4:bash t5:bash t6:bash t7:bash t8:read t8:read
+[s3]  32.8s t1:final(length)
+TOTAL nemotron {}: sessions 6, turns 40, calls 40, bad_name 0, ctrl_leak 0, bad_json 0, http_err 0, bang 0, done 2

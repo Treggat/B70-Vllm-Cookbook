@@ -14,7 +14,10 @@ Gated DeltaNet and sparse attention, and a 20B-parameter n-gram embedding table)
 - **Where a decode step goes** on this card: the engine waits on the host, not on the GPU.
 
 We serve it as the model behind our coding agents on the second card of a two-B70 box, where it replaced
-[Nemotron 3.5 Lightning](../nemotron-3.5-lightning/README.md) on 2026-12-12. It scores higher on our graded
+[Nemotron 3.5 Lightning](../nemotron-3.5-lightning/README.md) on 2026-12-12. On 2026-12-13 Nemotron took that seat
+back with a 400k window, because our agents were too slow on this model under load (75 s per agent step against 35
+to 40 on Nemotron in the same job; [numbers](../nemotron-3.5-lightning/docs/RESULTS.md#sixteen-agents-through-six-streams-agents-tsv-agents-samples)).
+The recipe below is as we ran it. It scores higher on our graded
 questions and holds its speed behind long prompts. It is about half as fast as Nemotron on short prompts, which we
 accepted.
 

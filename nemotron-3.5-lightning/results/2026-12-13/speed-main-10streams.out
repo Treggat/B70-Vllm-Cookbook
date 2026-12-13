@@ -1,0 +1,5 @@
+# ../../qwen4-35b-a3b/bench/speed.py 1,4,6,10 (600 output tokens per stream, thinking off, temperature 0.7), vLLM main 0b77a0f7, 10 streams, 400k window, KV offload on, 2026-12-13, single run
+streams 1: 600 tok, wall 3.0s, summed 200.9 t/s, per-stream decode after first byte 216.9-216.9 t/s, ttft 0.22s
+streams 4: 2400 tok, wall 5.2s, summed 459.3 t/s, per-stream decode after first byte 117.8-129.1 t/s, ttft 0.14s
+streams 6: 3600 tok, wall 6.2s, summed 577.6 t/s, per-stream decode after first byte 98.5-108.0 t/s, ttft 0.14s
+streams 10: 6000 tok, wall 8.0s, summed 750.1 t/s, per-stream decode after first byte 76.4-81.7 t/s, ttft 0.14s

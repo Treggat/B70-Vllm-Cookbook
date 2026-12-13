@@ -1,0 +1,10 @@
+# 345 subagent sessions on the 16-stream / 131k seat (harness window 122,880), 2026-10-27 to 2026-12-09, grouped by compactions in the session
+# compactions sessions steps agent_minutes turns_completed turns_aborted turns_max_tokens
+0	255	3411	1286	194	58	7
+1-2	65	2993	1019	32	29	9
+3-5	18	1563	405	2	16	1
+6-10	5	1294	122	0	5	0
+11+	2	392	48	1	1	0
+# other model on the same card, same 16-agent job (2026-12-12): window sessions steps agent_minutes completed aborted
+131072	25	279	351	8	17
+400000	16	226	381	4	12

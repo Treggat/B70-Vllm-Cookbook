@@ -2,8 +2,131 @@
 
 [← recipe page](../README.md)
 
-Every measurement, newest first. All on vLLM 0.32.0 XPU, one B70, the W4A16 checkpoint, fp8 KV cache,
+Every measurement, newest first. One B70, the W4A16 checkpoint, fp8 KV cache. The 2026-12-13 section is on vLLM main
+(`0b77a0f7`) with `--max-model-len 400000 --max-num-seqs 10`; everything below it is on vLLM 0.32.0 with
 `--max-model-len 131072 --max-num-seqs 16`. Single runs; our noise on single runs is about ±5%.
+
+# 2026-12-13: vLLM main, 10 streams, a 400k window, KV offload to a drive
+
+The config we run now. MTP-3 with the int4 head, the fp8 lm_head, prefix caching with `--prefix-match-unit 64`,
+`--gpu-memory-utilization 0.93`, the effort plugin and the tuned Mamba config are unchanged from 2026-10-27. What
+changed: the engine (vLLM 0.32.0 → main), 16 streams → 10, a 131k window → 400k, and KV offload to a drive. Raw files
+are in `results/2026-12-13/`. The graded sets, the loop test, the honesty tests, the edit bench and the crossing test
+were **not** re-run on vLLM main; their numbers below are from 0.32. We also did not capture the log line that
+confirms the tuned Mamba config is picked up on main (the folder is set and the file name matches).
+
+## Why the window grew (`compactions-131k-window.tsv`)
+
+Our agent harness compacts a session (replaces its history with a summary) when the context nears the window. We
+counted compactions in the 345 agent sessions that ran on the 131k seat between 2026-10-27 and 2026-12-09 (the
+harness used a 122,880-token window there):
+
+| compactions in the session | sessions | turns completed | turns aborted | turns cut off at max tokens |
+|---|---|---|---|---|
+| 0 | 255 | 194 | 58 | 7 |
+| 1-2 | 65 | 32 | 29 | 9 |
+| 3-5 | 18 | 2 | 16 | 1 |
+| 6-10 | 5 | 0 | 5 | 0 |
+| 11 or more | 2 | 1 | 1 | 0 |
+
+- A session that never compacted finished 194 of 259 turns. One that compacted three times or more finished 3 of 26.
+- Those 25 sessions used 575 of 2,880 agent-minutes.
+- "Aborted" covers both a person stopping the run and the harness's 30-minute cap; the logs do not separate them.
+
+## Pool and load (`startup.out`)
+
+| engine and config | KV pool | streams that fit at 400k |
+|---|---|---|
+| vLLM 0.32.0, 16 streams, 131k (2026-10-27) | 1,827,858 tokens | - |
+| vLLM 0.32.0, 10 streams, 400k | 2,494,915 | 6.24 |
+| vLLM main, 10 streams, 400k | 2,661,016 | 6.65 |
+| **vLLM main, 10 streams, 400k, KV offload (what we run)** | **2,728,813** | **6.82** |
+
+- Fewer streams give a larger pool: vLLM reserves Mamba state per stream and per draft position.
+- The checkpoint's `config.json` says `max_position_embeddings: 262144`, and vLLM warns about a larger
+  `--max-model-len`. NVIDIA's model card gives 1M as the model's limit. A 326,332-token prompt recalled 8 of 8 planted
+  facts (below). We did not test between 330k and 400k.
+- The load takes about 4 to 6 minutes on either engine (Mamba kernel warm-up).
+
+## Short prompts (`speed-main-10streams.out`)
+
+[`../../qwen4-35b-a3b/bench/speed.py`](../../qwen4-35b-a3b/bench/speed.py): one coding prompt per stream, 600 output
+tokens, thinking off, temperature 0.7, summed over streams. vLLM main, offload on.
+
+| streams | summed | per stream, after the first byte |
+|---|---|---|
+| 1 | 200.9 t/s | 216.9 t/s |
+| 4 | 459.3 t/s | 117.8-129.1 t/s |
+| 6 | 577.6 t/s | 98.5-108.0 t/s |
+| 10 | 750.1 t/s | 76.4-81.7 t/s |
+
+This is a different script from the 2026-10-27 numbers (220.9 / 550.8 t/s at 1 / 4 streams on 0.32), so read the two
+sets side by side, not as a before and after.
+
+## Deep prompts and restore from the drive (`needle.out`)
+
+[`../../qwen4-35b-a3b-vision/bench/needle.py`](../../qwen4-35b-a3b-vision/bench/needle.py): one prompt with 8 planted
+facts, one request at a time, thinking on.
+
+| engine, offload | prompt | time to first token | facts recalled |
+|---|---|---|---|
+| 0.32, off | 217,017, cold | 75.0 s | 8/8 |
+| 0.32, off | 326,332, cold | 150.1 s | 8/8 |
+| main, off | 217,017, cold | 71.2 s | 8/8 |
+| main, on | 217,017, cold (written to the drive) | 76.1 s | 8/8 |
+| main, on | the same prompt after a server restart | **2.9 s** (216,960 tokens from the drive) | 8/8 |
+| main, on | the same prompt from a second launcher on the same folder | 3.0 s (216,960 from the drive) | 8/8 |
+
+- A restore from the drive is about 25 times faster than reading the prompt again, and the files survive a restart.
+- That 217k context took 997 MB in 70 files: about 4.6 KB per token.
+- With offload on, the cold read was 7% slower (76.1 s against 71.2 s), one run each.
+- A cold read works out to about 2,900 tokens per second at 217k and 2,200 at 326k, one stream.
+
+## Sixteen agents through six streams (`agents-*.tsv`, `agents-*.samples`)
+
+A lead agent in our harness starts 16 sub-agents, each told to read at least 15 source files in full and report. Our
+router lets 6 of them reach the server at once; the other 4 streams are kept for background work. Every sub-agent had
+a 400,000-token window. The `.tsv` files have one line per sub-agent; the `.samples` files are the server's counters
+every 5 s.
+
+| | vLLM 0.32.0, no offload | vLLM main, KV offload |
+|---|---|---|
+| sub-agents that completed | 16 of 16 | 16 of 16 |
+| completed 30 minutes after the first one started | 10 | 11 |
+| compactions | 0 | 0 |
+| steps / agent-seconds | 370 / 12,828 (34.7 s per step) | 290 / 11,669 (40.2 s per step) |
+| first start to last finish | 38 min 51 s | 35 min 13 s |
+| KV pool peak, preemptions | 37.0%, 0 | 38.7%, 0 |
+| lowest available host RAM | 24 GB | 17 GB |
+| written to / read from the drive | - | 37.4 GB / 0.7 GB |
+
+- Both engines finished the job with no compaction. The lead splits the code differently each run, so the per-step
+  times are not a clean comparison.
+- **Offload wrote 37.4 GB and read back 0.7 GB.** The pool never filled, so nothing was evicted and there was nothing
+  to restore. Offload pays off when a context leaves the card: a restart, a model swap on the card, or a full pool.
+- The offload folder reached its 40 GiB cap during the run; the janitor then deletes the oldest files.
+- The 0.32 sampler stopped about 4 minutes before the last sub-agent finished, so its peak and RAM figures miss the
+  tail. Of the 1.69 GB the main run's read counter shows, 0.96 GB is the restore test above.
+- For scale, the same job on the Qwen4-35B-A3B 10-stream recipe (131k window, stopped by us at 30 minutes) took
+  279 steps in 351 agent-minutes, 75 s per step (`compactions-131k-window.tsv`, last lines).
+
+## KV offload hangs on vLLM 0.32 (`offload-hang-0.32.pyspy.txt`)
+
+The same offload flags on vLLM 0.32.0 load and create both tiers, then the first long prompt stops the engine. After
+about 197k tokens of a 217k prompt it sat at 98% CPU for 12 minutes, serving nothing, inside `swap_blocks_batch`
+(the card-to-host copy), waiting on a Level Zero event. 704 MB in 50 files had reached the drive. On vLLM main the
+same copy ran 60 times in the restore test without a stall.
+
+## Checks on vLLM main (`tool-flow.out`, `cache-check.out`)
+
+- `tool_flow.py`, 6 sessions of 8 turns: 40 tool calls, 0 format faults.
+- `cachecheck.py`: 8 of 8 cached answers identical to the cold ones.
+- One tool call with `reasoning_effort: low` returned a well-formed call (`startup.out`, last line).
+
+# 2026-10-27 and before: vLLM 0.32.0, 16 streams, a 131k window
+
+The config we ran from 2026-10-27 to 2026-12-12. Replaced by the section above; the numbers stay as measured. In this part, "current config" means the 2026-10-27
+config.
 
 The speed and gate numbers come from our bake-off harness, a model-neutral copy of
 [`../../gpt-oss-20b/bench/bench_kv.py`](../../gpt-oss-20b/bench/bench_kv.py) plus that recipe's `grade_eval.py`,
@@ -17,9 +140,9 @@ The speed and gate numbers come from our bake-off harness, a model-neutral copy 
 
 # 2026-10-27: MTP, fp8 lm_head, cache granularity, thinking budgets
 
-## Where it ended up (current config)
+## Where it ended up (the 0.32 config)
 
-| | 2026-10-26 config | **current config** |
+| | 2026-10-26 config | **2026-10-27 config** |
 |---|---|---|
 | decode 1 / 4 / 16 streams | 121.5 / 320.0 / 686.4 t/s | **220.9 / 550.8 / 1,114.4 t/s** |
 | decode after a cold 45k read | 150.0 t/s | 316.6 t/s |
