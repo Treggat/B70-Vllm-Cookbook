@@ -1,10 +1,15 @@
 #!/bin/sh
 # Serve Qwen4-35B-A3B WITH image input on one Arc Pro B70: 4 streams, one request up to 850k tokens, optional KV
-# offload to a drive (docs/VISION-SEAT.md). Same engine and patch as serve-qwen4.sh; the differences are no
+# offload to a drive (docs/RECIPE.md). Same engine and patch as the 10-stream recipe's serve-qwen4.sh; the differences are no
 # --language-model-only, 4 streams, the draft vocabulary trim, and the offload helpers.
 # Usage: VENV=/opt/b70/vllm-qwen4 MODEL=/models/Qwen4-35B-A3B-W4A16-G128-FP8PLE sh serve-qwen4-vision.sh <port>
 #
-# Variables are those of serve-qwen4.sh, plus:
+# Variables (all optional except VENV and MODEL):
+#   VENV         venv dir (holds venv/ and src/, vLLM main built for XPU, patched; docs/RECIPE.md)
+#   MODEL        model dir: the int4 AutoRound checkpoint with the fp8 n-gram table, as downloaded
+#   SERVED_NAME  model id clients send (default qwen4)
+#   CARD         Level Zero device index for ZE_AFFINITY_MASK (default 0)
+#   EMBED_UVA, LMHEAD_FP8, PLE_CACHE, INT4_BACKEND   as in the 10-stream recipe's launcher
 #   STREAMS      --max-num-seqs (default 4 here)
 #   DRAFT_VOCAB  rows the MTP draft head scores (default 98304; 0 = the full vocabulary). Needs
 #                ../patches/patch_qwen4_drafttrim.py applied.
@@ -12,7 +17,7 @@
 #                KV_CAP_GIB (default 24) with ../scripts/kv-janitor.sh and frees the offload RAM tier on exit.
 #   EXTRA_FILE   default ./qwen4-vision.extra (copy qwen4-vision.extra.example)
 #
-# Measured 2026-12-12 with qwen4-vision.extra.example (docs/VISION-SEAT.md): 92-124 tok/s on one stream in real
+# Measured 2026-12-12 with qwen4-vision.extra.example (docs/RESULTS.md): 92-124 tok/s on one stream in real
 # agent sessions, KV pool 936,175 tokens, a 736k context restored from an SSD in 18 s.
 # These are the flags of the seat we measured, with our paths turned into variables.
 HERE=$(cd "$(dirname "$0")" && pwd)

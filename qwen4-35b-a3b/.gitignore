@@ -1,4 +1,3 @@
 __pycache__/
 *.pyc
 serve/qwen4.extra
-serve/qwen4-vision.extra
