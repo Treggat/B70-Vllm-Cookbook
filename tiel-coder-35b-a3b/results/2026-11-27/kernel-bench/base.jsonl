@@ -1,0 +1,12 @@
+{"tokens": 1, "rows": 8, "routing": "rand", "active_experts": 8, "max_rows_per_expert": 1, "ideal_us": 20.7, "cutlass": 85.1, "stock_err": [0.00358, 0.00346], "stock": 36.8}
+{"tokens": 2, "rows": 16, "routing": "rand", "active_experts": 16, "max_rows_per_expert": 1, "ideal_us": 41.4, "cutlass": 98.0, "stock_err": [0.00359, 0.00342], "stock": 71.3}
+{"tokens": 4, "rows": 32, "routing": "rand", "active_experts": 32, "max_rows_per_expert": 1, "ideal_us": 82.8, "cutlass": 145.1, "stock_err": [0.00363, 0.00338], "stock": 137.4}
+{"tokens": 8, "rows": 64, "routing": "rand", "active_experts": 56, "max_rows_per_expert": 3, "ideal_us": 144.9, "cutlass": 216.3, "stock_err": [0.00372, 0.00355], "stock": 246.0}
+{"tokens": 16, "rows": 128, "routing": "rand", "active_experts": 102, "max_rows_per_expert": 3, "ideal_us": 263.9, "cutlass": 342.1, "stock_err": [0.00364, 0.00361], "stock": 450.3}
+{"tokens": 32, "rows": 256, "routing": "rand", "active_experts": 162, "max_rows_per_expert": 5, "ideal_us": 419.1, "cutlass": 513.7, "stock_err": [0.00366, 0.0036], "stock": 805.7}
+{"tokens": 1, "rows": 8, "routing": "pair", "active_experts": 8, "max_rows_per_expert": 1, "ideal_us": 20.7, "cutlass": 93.4, "stock_err": [0.00344, 0.00348], "stock": 38.7}
+{"tokens": 2, "rows": 16, "routing": "pair", "active_experts": 11, "max_rows_per_expert": 2, "ideal_us": 28.5, "cutlass": 97.0, "stock_err": [0.00355, 0.00354], "stock": 61.4}
+{"tokens": 4, "rows": 32, "routing": "pair", "active_experts": 22, "max_rows_per_expert": 2, "ideal_us": 56.9, "cutlass": 128.1, "stock_err": [0.00371, 0.00346], "stock": 106.7}
+{"tokens": 8, "rows": 64, "routing": "pair", "active_experts": 43, "max_rows_per_expert": 2, "ideal_us": 111.2, "cutlass": 182.1, "stock_err": [0.00358, 0.00358], "stock": 201.1}
+{"tokens": 16, "rows": 128, "routing": "pair", "active_experts": 80, "max_rows_per_expert": 4, "ideal_us": 207.0, "cutlass": 282.2, "stock_err": [0.00362, 0.00359], "stock": 386.0}
+{"tokens": 32, "rows": 256, "routing": "pair", "active_experts": 125, "max_rows_per_expert": 7, "ideal_us": 323.4, "cutlass": 408.7, "stock_err": [0.00369, 0.00358], "stock": 718.1}

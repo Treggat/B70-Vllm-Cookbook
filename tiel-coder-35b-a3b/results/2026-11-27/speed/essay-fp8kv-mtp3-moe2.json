@@ -1,0 +1,34 @@
+{
+ "model": "tiel",
+ "tokens": 512,
+ "runs": [
+  {
+   "streams": 1,
+   "aggregate_tps": 135.6,
+   "per_stream_tps_mean": 135.3,
+   "ttft_max_s": 0.11,
+   "tokens_each": 512
+  },
+  {
+   "streams": 2,
+   "aggregate_tps": 229.3,
+   "per_stream_tps_mean": 117.0,
+   "ttft_max_s": 0.2,
+   "tokens_each": 512
+  },
+  {
+   "streams": 4,
+   "aggregate_tps": 347.6,
+   "per_stream_tps_mean": 88.4,
+   "ttft_max_s": 0.19,
+   "tokens_each": 512
+  },
+  {
+   "streams": 16,
+   "aggregate_tps": 732.7,
+   "per_stream_tps_mean": 48.2,
+   "ttft_max_s": 0.43,
+   "tokens_each": 512
+  }
+ ]
+}

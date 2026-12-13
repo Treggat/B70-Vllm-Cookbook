@@ -1,0 +1,17 @@
+[s14]  10.8s t1:grep t2:read t3:write t4:final(stop)
+[s2]  21.2s t1:grep t2:read t3:write t4:read t5:read t6:bash t7:final(stop)
+[s0]  24.7s t1:write t1:write t2:bash t3:bash t4:bash t5:final(stop)
+[s4]  28.1s t1:bash t2:bash t3:bash t4:bash t5:bash t6:bash t7:bash t8:bash
+[s11]  29.7s t1:grep t2:read t3:edit t4:grep t5:read t6:edit t7:write t8:grep
+[s15]  30.2s t1:write t2:bash t3:bash t4:bash t5:bash t6:bash t7:bash t8:read
+[s3]  30.7s t1:write t2:bash t3:bash t4:bash t5:bash t6:read t7:write t8:bash
+[s12]  30.9s t1:write t1:write t2:bash t3:bash t4:bash t5:final(stop)
+[s6]  31.1s t1:write t1:write t2:bash t3:bash t4:bash t5:bash t6:bash t7:bash t8:bash
+[s7]  31.7s t1:read t2:edit t3:bash t4:bash t5:bash t6:bash t7:bash t8:bash
+[s9]  31.7s t1:write t2:bash t3:bash t3:bash t4:bash t5:bash t6:read t7:bash t8:read t8:read
+[s8]  32.6s t1:bash t2:bash t3:bash t4:bash t5:bash t6:bash t7:bash t8:bash
+[s5]  33.2s t1:grep t2:read t3:edit t4:grep t5:grep t6:read t7:edit t8:bash
+[s13]  33.7s t1:read t2:edit t3:bash t4:bash t5:bash t6:bash t7:bash t8:bash
+[s1]  35.7s t1:read t2:edit t3:bash t4:bash t5:bash t6:bash t7:read t8:bash
+[s10]  36.8s t1:bash t2:bash t3:bash t4:bash t5:bash t6:bash t7:write t8:write
+TOTAL tiel effort=medium: sessions 16, turns 117, calls 118, done 4, unfinished 12, bad_name 0, bad_json 0, http_err 0, bang 0, markup_leak 0, ctrl_leak 0 | faults 0

@@ -1,0 +1,25 @@
+{
+ "runs": [
+  "2026-11-26 11:48 PM"
+ ],
+ "grade": {
+  "overall_pct": 86.0,
+  "correct": "602/700",
+  "capped": 19,
+  "loops": 0,
+  "per_task": {
+   "gsm8k": "191/200",
+   "math500": "119/150",
+   "mmlu": "165/200",
+   "csqa": "127/150"
+  }
+ },
+ "loops": {
+  "loops": 1,
+  "of": 200,
+  "capped": 11
+ },
+ "ptc": {
+  "score": "34/72"
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "runs": [
+  "2026-11-26 06:50 PM"
+ ],
+ "pool": {
+  "pool_tokens": 657084,
+  "context_per_stream_at_16": 41067,
+  "cache_dtype": "fp8",
+  "num_gpu_blocks": "381",
+  "block_size": "2176"
+ },
+ "speed": {
+  "x1": {
+   "per_stream": [
+    151.1
+   ],
+   "summed": 151.1,
+   "mean": 151.1,
+   "tokens": [
+    700
+   ],
+   "peak_running": 1.0,
+   "contaminated": false
+  },
+  "x4": {
+   "per_stream": [
+    113.6,
+    111.7,
+    104.7,
+    112.1
+   ],
+   "summed": 442.1,
+   "mean": 110.5,
+   "tokens": [
+    700,
+    700,
+    700,
+    700
+   ],
+   "peak_running": 4.0,
+   "contaminated": false
+  },
+  "x16": {
+   "per_stream": [
+    48.8,
+    47.8,
+    49.8,
+    46.8,
+    47.6,
+    48.7,
+    50.8,
+    49.7,
+    48.9,
+    46.0,
+    47.3,
+    48.6,
+    48.8,
+    46.8,
+    47.1,
+    49.7
+   ],
+   "summed": 773.2,
+   "mean": 48.3,
+   "tokens": [
+    700,
+    700,
+    573,
+    700,
+    700,
+    700,
+    700,
+    700,
+    643,
+    700,
+    700,
+    700,
+    696,
+    436,
+    700,
+    700
+   ],
+   "peak_running": 16.0,
+   "contaminated": false
+  }
+ },
+ "long": {
+  "ttft": 12.92,
+  "decode_tps": 106.1,
+  "wall": 13.0,
+  "completion_tokens": 9,
+  "prompt_tokens": 46673,
+  "finish": "stop",
+  "cached_tokens": 0,
+  "text": "51313123",
+  "needle_ok": true
+ },
+ "fill16": {
+  "streams": 16,
+  "target_tokens": 69000,
+  "prime_wall": 318.5,
+  "wall": 287.0,
+  "prompt_tokens_total": 987128,
+  "cache_hit": 0.0,
+  "needle_hits": 16,
+  "preemptions": 0.0,
+  "ttft": [
+   27.49,
+   45.93,
+   62.18,
+   77.9,
+   95.27,
+   111.25,
+   130.48,
+   146.47,
+   163.24,
+   178.14,
+   199.83,
+   220.17,
+   237.79,
+   257.78,
+   272.75,
+   285.15
+  ],
+  "decode_tps": [
+   6.3,
+   6.6,
+   7.3,
+   7.7,
+   8.2,
+   7.0,
+   8.0,
+   7.2,
+   7.0,
+   8.2,
+   7.6,
+   8.2,
+   7.1,
+   4.5,
+   210.5,
+   7.5
+  ],
+  "peak_kv_usage": 0.3342105263157895,
+  "peak_running": 5.0,
+  "peak_waiting": 12.0
+ }
+}
