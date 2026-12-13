@@ -6,7 +6,7 @@ Every measurement, newest decisions first within each section. One B70, vLLM mai
 context limit, routed experts int4 (group 128), nvfp4 KV unless noted, prefix caching on. Single runs; read
 differences under 5% as noise. Raw files are in [`../results/2026-12-11/`](../results/2026-12-11/).
 
-Speeds are from [`../bench/speed.py`](../bench/speed.py): one coding prompt per stream, 600 output tokens, thinking
+Speeds are from [`../../qwen4-35b-a3b-vision/bench/speed.py`](../../qwen4-35b-a3b-vision/bench/speed.py): one coding prompt per stream, 600 output tokens, thinking
 off, temperature 0.7, summed over streams. These are short-prompt numbers. The numbers that matter for long agent
 turns are in [Behind long prompts](#behind-long-prompts).
 
@@ -96,7 +96,7 @@ Where the 19 GiB table is read from, on the 1M-pool MTP-1 config:
 
 ## Behind long prompts
 
-[`../bench/depth.py`](../bench/depth.py): each stream reads a distinct chunk of a vLLM checkout cold, then sends a
+[`../../qwen4-35b-a3b-vision/bench/depth.py`](../../qwen4-35b-a3b-vision/bench/depth.py): each stream reads a distinct chunk of a vLLM checkout cold, then sends a
 follow-up turn on the cached prefix. Decode is after the first byte, per stream; 400-token replies, thinking off.
 
 MTP-2, 12-08 head, utilization 0.97, pool 1,040,440 (`checks-final-mtp2-1208-util097.out`):

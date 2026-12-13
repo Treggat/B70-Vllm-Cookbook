@@ -50,7 +50,7 @@ harness used a 122,880-token window there):
 
 ## Short prompts (`speed-main-10streams.out`)
 
-[`../../qwen4-35b-a3b/bench/speed.py`](../../qwen4-35b-a3b/bench/speed.py): one coding prompt per stream, 600 output
+[`../../qwen4-35b-a3b-vision/bench/speed.py`](../../qwen4-35b-a3b-vision/bench/speed.py): one coding prompt per stream, 600 output
 tokens, thinking off, temperature 0.7, summed over streams. vLLM main, offload on.
 
 | streams | summed | per stream, after the first byte |

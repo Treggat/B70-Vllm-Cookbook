@@ -2,7 +2,7 @@
 
 [← recipe page](../README.md)
 
-What we run now on one B70, step by step. Paths are relative to the recipe folder (`qwen4-35b-a3b/`). The config
+What we run now on one B70, step by step. Paths are relative to the recipe folder (`qwen4-35b-a3b/`); the patch, the draft-head script and the benches moved to the [active recipe](../../qwen4-35b-a3b-vision/README.md#layout) and are linked from here. The config
 is from 2026-12-11.
 
 ## The model and the checkpoint
@@ -48,7 +48,7 @@ tags, which is why the version reads `0.1.dev1`.
 From this recipe's folder:
 
 ```sh
-VLLM_SRC=/opt/b70/vllm-qwen4/src/vllm /opt/b70/vllm-qwen4/venv/bin/python patches/patch_qwen4_b70.py
+VLLM_SRC=/opt/b70/vllm-qwen4/src/vllm /opt/b70/vllm-qwen4/venv/bin/python ../qwen4-35b-a3b-vision/patches/patch_qwen4_b70.py
 ```
 
 It edits the checkout in place, keeps a `.bak-b70` of each file, and stops if an anchor does not match. Each change
@@ -75,11 +75,11 @@ keeps its 31 `mtp.*` tensors in the last three shards:
 hf download Qwen/Qwen4-35B-A3B --revision c93e56b88723044caa5fb44d752795e41f7a0cc8 \
   model.safetensors.index.json model-00031-of-00033.safetensors model-00032-of-00033.safetensors \
   model-00033-of-00033.safetensors --local-dir /models/qwen4-official-mtp
-/opt/b70/vllm-qwen4/venv/bin/python scripts/quant_qwen4_mtp.py /models/qwen4-official-mtp \
+/opt/b70/vllm-qwen4/venv/bin/python ../qwen4-35b-a3b-vision/scripts/quant_qwen4_mtp.py /models/qwen4-official-mtp \
   /models/qwen4-35b-a3b-mtp1208-w4a16-g128 /models/Qwen4-35B-A3B-W4A16-G128-FP8PLE
 ```
 
-- `quant_qwen4_mtp.py` rounds the MTP layer's 768 expert projections to symmetric int4, group 128, and writes them
+- [`quant_qwen4_mtp.py`](../../qwen4-35b-a3b-vision/scripts/quant_qwen4_mtp.py) rounds the MTP layer's 768 expert projections to symmetric int4, group 128, and writes them
   in the checkpoint's own packing (`qweight`, `qzeros`, `scales`). Everything else in the layer stays BF16. The
   folder is 0.49 GiB against 1.6 GiB of BF16.
 - It reads both layouts: Qwen's stacked tensors (`experts.gate_up_proj`, gate rows first) and the per-expert tensors
@@ -140,11 +140,11 @@ presence penalty 1.5 without.
 From this recipe's folder, with the server above on port 8000:
 
 ```sh
-python bench/kvsanity.py --model qwen4 --base http://localhost:8000
-THINK=1 N=24 python bench/kvsanity.py --model qwen4 --base http://localhost:8000
+python ../qwen4-35b-a3b-vision/bench/kvsanity.py --model qwen4 --base http://localhost:8000
+THINK=1 N=24 python ../qwen4-35b-a3b-vision/bench/kvsanity.py --model qwen4 --base http://localhost:8000
 python ../gpt-oss-20b/bench/tool_flow.py http://localhost:8000 qwen4 --sessions 10 --turns 8
-python bench/speed.py 1,4,10
-CORPUS=/opt/b70/vllm-qwen4/src/vllm python bench/depth.py 340000 10
+python ../qwen4-35b-a3b-vision/bench/speed.py 1,4,10
+CORPUS=/opt/b70/vllm-qwen4/src/vllm python ../qwen4-35b-a3b-vision/bench/depth.py 340000 10
 ```
 
 - kvsanity: 40/40 with thinking off and 24/24 with thinking on. A 4-bit cache with a drafter inside graphs is the

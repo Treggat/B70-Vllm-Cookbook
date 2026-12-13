@@ -2,15 +2,121 @@
 
 [← recipe page](../README.md)
 
-This seat shares its engine, checkpoint, base patch and draft head with the
-[10-stream Qwen4 recipe](../../qwen4-35b-a3b/README.md) (archived on 2026-12-13; its build steps are still current). Build those first, following
-[its RECIPE.md](../../qwen4-35b-a3b/docs/RECIPE.md): vLLM main at `0b77a0f7` for XPU in its own venv,
-`patches/patch_qwen4_b70.py` applied, the int4 checkpoint downloaded, and Qwen's MTP head made int4 with
-`scripts/quant_qwen4_mtp.py`. This page covers what the main-agent seat adds.
+How to build and serve this seat on one B70, from an empty box. Paths are relative to the recipe folder
+(`qwen4-35b-a3b-vision/`). The config is from 2026-12-12. The sections below build the engine, the checkpoint, the
+base patch and the draft head; "Set it up" adds the two patches and the flags that make this seat. The
+[10-stream recipe](../../qwen4-35b-a3b/README.md), an older setup of the same model that we no longer run, is
+archived and not needed to build this one.
 
-## What differs from the 10-stream config
+## The model and the checkpoint
 
-| | [10-stream recipe](../../qwen4-35b-a3b/README.md) | this recipe |
+`Qwen/Qwen4-35B-A3B` is a multimodal model. Its language model has 40 layers in ten groups of four: three Gated DeltaNet layers (a fixed-size recurrent
+state) and one Qwen Sparse Attention layer, each followed by a MoE block (256 experts, 8 routed plus 1 shared).
+Layer 2 reads a 20.48B-parameter n-gram embedding table (PLE), 16 rows per token. One MTP layer drafts tokens for
+speculative decoding. Native context is 1,048,576 tokens.
+
+Qwen's own FP8 checkpoint puts 39.7 GB on the card, which does not fit. We use
+[chwar102145/Qwen4-35B-A3B-W4A16-G128-AutoRound-FP8PLE](https://huggingface.co/chwar102145/Qwen4-35B-A3B-W4A16-G128-AutoRound-FP8PLE):
+
+- routed experts: AutoRound symmetric int4, group 128, `auto_round:auto_gptq` packing
+- attention, routers, hyper-connections, embeddings, output head, the MTP layer and the vision tower: BF16
+- the n-gram table: fp8 e4m3, 19.07 GiB, in its own files; it stays on disk
+
+Symmetric int4 matters on XPU: the int4 MoE path accepts symmetric weights only.
+
+Download it (43 GB, of which 19 GiB is the fp8 n-gram table that stays on disk):
+
+```sh
+hf download chwar102145/Qwen4-35B-A3B-W4A16-G128-AutoRound-FP8PLE --local-dir /models/Qwen4-35B-A3B-W4A16-G128-FP8PLE
+```
+
+## The engine
+
+vLLM main, built from source for XPU in its own venv. We used commit `0b77a0f7` (2026-12-11), which reports
+`0.1.dev1+g0b77a0f7d`. Main has the Qwen4 XPU backend (`vllm/models/qwen4_exp/xpu/`): the sparse attention in
+Triton, the nvfp4 KV cache, the MTP drafter and the on-disk n-gram table. vLLM 0.32, which the other recipes use,
+does not know this model.
+
+Pins come from the checkout's `requirements/xpu.txt`: torch 2.15.0+xpu, triton 3.9.0+xpu, vllm_xpu_kernels 0.1.18,
+auto_round_lib 0.17.0. Build it from the checkout, with the venv's python:
+
+```sh
+python3 -m venv /opt/b70/vllm-qwen4/venv
+git clone https://github.com/vllm-project/vllm /opt/b70/vllm-qwen4/src && cd /opt/b70/vllm-qwen4/src
+git checkout 0b77a0f7
+export PIP_EXTRA_INDEX_URL="https://download.pytorch.org/whl/xpu https://wheels.vllm.ai/xpu/"
+VLLM_TARGET_DEVICE=xpu ../venv/bin/python -m pip install -r requirements/xpu.txt
+VLLM_TARGET_DEVICE=xpu ../venv/bin/python -m pip install --no-build-isolation -e .
+```
+
+The precompiled Rust front end did not build here, so the server runs the Python front end. A shallow clone has no
+tags, which is why the version reads `0.1.dev1`.
+
+## The patch
+
+Run this from this recipe's folder (`qwen4-35b-a3b-vision/`):
+
+```sh
+VLLM_SRC=/opt/b70/vllm-qwen4/src/vllm /opt/b70/vllm-qwen4/venv/bin/python patches/patch_qwen4_b70.py
+```
+
+It edits the checkout in place, keeps a `.bak-b70` of each file, and stops if an anchor does not match. Each change
+does nothing unless its variable is set; the launcher sets the first three. The two patches under "Set it up" come after this one.
+
+| variable | what it does | measured on the archived 10-stream config |
+|---|---|---|
+| `B70_EMBED_UVA=1` | wraps the input embedding table with vLLM's host-RAM offloader; needs `--cpu-offload-gb 2 --cpu-offload-params embed_tokens` | with the next one: pool 727,180 → 914,810 |
+| `B70_TARGET_LMHEAD_FP8=1` | converts the output head to fp8 with a per-row scale at load and frees the BF16 copy; the MTP layer shares this head, so one hook covers both | see above |
+| `B70_PLE_CACHE_SLOTS=N` | a direct-mapped host cache of N n-gram rows in front of the disk reads; 4,194,304 slots hold 512 MiB | 450.4 → 490.8 t/s at 10 streams |
+| `B70_PLE_MMAP=1` | reads n-gram rows through memory maps; slower on our network-style share, off | dropped |
+
+vLLM also has a stock fp8 head (`--quantization-config` with `fp8_per_channel_static` on `lm_head`), which
+[Vcvzgbzz measured](https://github.com/Vcvzgbzz/qwen4-35b-3Ab-b70-cookbook) as identical to a hand-written one. We
+have not switched to it yet.
+
+## The draft layer
+
+The checkpoint ships an older MTP layer. Qwen updated it on 2026-12-08, and the new one is accepted far more often
+at the second and third draft position ([archived 10-stream RESULTS](../../qwen4-35b-a3b/docs/RESULTS.md#draft-depth-and-the-12-08-head)). The official repo
+keeps its 31 `mtp.*` tensors in the last three shards:
+
+Run these from this recipe's folder (`qwen4-35b-a3b-vision/`):
+
+```sh
+hf download Qwen/Qwen4-35B-A3B --revision c93e56b88723044caa5fb44d752795e41f7a0cc8 \
+  model.safetensors.index.json model-00031-of-00033.safetensors model-00032-of-00033.safetensors \
+  model-00033-of-00033.safetensors --local-dir /models/qwen4-official-mtp
+/opt/b70/vllm-qwen4/venv/bin/python scripts/quant_qwen4_mtp.py /models/qwen4-official-mtp \
+  /models/qwen4-35b-a3b-mtp1208-w4a16-g128 /models/Qwen4-35B-A3B-W4A16-G128-FP8PLE
+```
+
+- `quant_qwen4_mtp.py` rounds the MTP layer's 768 expert projections to symmetric int4, group 128, and writes them
+  in the checkpoint's own packing (`qweight`, `qzeros`, `scales`). Everything else in the layer stays BF16. The
+  folder is 0.49 GiB against 1.6 GiB of BF16.
+- It reads both layouts: Qwen's stacked tensors (`experts.gate_up_proj`, gate rows first) and the per-expert tensors
+  the checkpoint uses. The third argument is where `config.json` and the tokenizer files come from.
+- The folder's `quantization_config` names a block that matches nothing and lists only `mlp.experts` in
+  `extra_config`, so vLLM treats the routed experts as int4 and nothing else.
+- Pass the folder as `"model"` in `--speculative-config`. Stock vLLM main loads a draft folder with its own
+  quantization config; the input embeddings and output head come from the target.
+
+## Effort names
+
+The checkpoint's encoder accepts `reasoning_effort` `off`, `low`, `high` and `xhigh` only (vLLM maps `none` to
+off). `medium`, `minimal` and `max` get HTTP 400, and so does `enable_thinking: false` together with any effort.
+Agent clients send those. We apply
+[Vcvzgbzz's `encoder_effort_aliases.py`](https://github.com/Vcvzgbzz/qwen4-35b-3Ab-b70-cookbook/blob/3aae605882ca140616bfc7ff2a14d8c15ef7e8ad/patches/encoder_effort_aliases.py)
+to `encoding_qwen4.py` in the model folder and in the draft folder. It maps `medium` to `high`, `minimal` to `low`,
+`max` to `xhigh`, and lets an explicit `enable_thinking` win. Re-apply it after re-downloading the checkpoint.
+
+Qwen's recommended sampling is temperature 1.0, top_p 0.95, top_k 20 with thinking, and 0.7 / 0.8 / 20 with
+presence penalty 1.5 without.
+
+## What differs from the archived 10-stream config
+
+The 10-stream recipe is archived: we stopped running it on 2026-12-13. This table is for readers who have its page open.
+
+| | archived [10-stream recipe](../../qwen4-35b-a3b/README.md) | this recipe |
 |---|---|---|
 | launcher | its `serve/serve-qwen4.sh` | `serve/serve-qwen4-vision.sh` |
 | flags | its `serve/qwen4.extra.example` | `serve/qwen4-vision.extra.example` |
@@ -23,7 +129,8 @@ This seat shares its engine, checkpoint, base patch and draft head with the
 
 ## Set it up
 
-Two more patches on top of the 10-stream recipe's `patch_qwen4_b70.py`. Apply them once, from this recipe's folder, with the engine
+With the engine built, the base patch applied, the checkpoint downloaded and the draft folder made (the sections
+above), two more patches go on top of `patch_qwen4_b70.py`. Apply them once, from this recipe's folder, with the engine
 venv's Python; each is idempotent and exits non-zero if an anchor moved:
 
 ```sh
@@ -43,7 +150,7 @@ start it from the recipe folder:
 VENV=/opt/b70/vllm-qwen4 MODEL=/models/Qwen4-35B-A3B-W4A16-G128-FP8PLE sh serve/serve-qwen4-vision.sh 8000
 ```
 
-The launcher is the 10-stream recipe's with image input left on, 4 streams, the trim switch and the offload helpers.
+The launcher sets the three base-patch switches (`EMBED_UVA`, `LMHEAD_FP8`, `PLE_CACHE`, all on by default), the int4 backend (`INT4_BACKEND`, default `w4a16`), image input left on, 4 streams, the trim switch and the offload helpers.
 The flags are those of the seat we measured; the launcher with our paths turned into variables has not itself
 been run, so check it with the benches below.
 
@@ -75,11 +182,10 @@ the `.extra`. [PITFALLS.md](PITFALLS.md#kv-offload-to-a-drive) has what broke on
 
 ## Check it
 
-With the server up, from this recipe's folder with the engine venv's Python (`kvsanity.py` is the 10-stream
-recipe's):
+With the server up, from this recipe's folder with the engine venv's Python:
 
 ```sh
-python ../qwen4-35b-a3b/bench/kvsanity.py --model qwen4 --base http://localhost:8000   # normal text or broken text
+python bench/kvsanity.py --model qwen4 --base http://localhost:8000   # normal text or broken text
 python bench/needle.py needles 200000 400000                          # 8 hidden notes at depth
 python bench/needle.py second 675000                                  # a large session, newcomers, then the large one again
 sh bench/snap.sh                                                      # engine counters: decode speed, draft acceptance

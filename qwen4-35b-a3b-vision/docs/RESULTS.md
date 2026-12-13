@@ -27,7 +27,7 @@ A 2-draft run of the same task was broken (one word repeated, almost no draft ac
 
 ## Benchmark prompts
 
-`bench/speed.py` (the 10-stream recipe's, [here](../../qwen4-35b-a3b/bench/speed.py)) asks for plain prose or a short function. These read higher than real sessions.
+[`bench/speed.py`](../bench/speed.py) asks for plain prose or a short function. These read higher than real sessions.
 
 ### Draft count and vocabulary trim
 
@@ -67,7 +67,7 @@ model swapper reloaded the card on almost every request. The decode rates after 
 
 ## At depth
 
-Chosen config (4 drafts, trim, float32, 800k limit, no KV offload). `bench/depth.py` (also the 10-stream recipe's): each stream reads a long
+Chosen config (4 drafts, trim, float32, 800k limit, no KV offload). [`bench/depth.py`](../bench/depth.py): each stream reads a long
 distinct prefix cold, then the same chat again with a new tail. Raw: `results/2026-12-12/speed/shape.out`.
 
 | shape | cold read, wall | next turn, first token | next turn, decode |
@@ -130,8 +130,8 @@ A deleted file is a clean miss: with 5 of 51 files of a stored 63k context remov
 ## Bake-off
 
 The same sets we run on every model, on two builds of this model. The vision build is this recipe. The text build
-is the [10-stream recipe](../../qwen4-35b-a3b/README.md) as it was on 2026-12-11, with one draft token and the older MTP head. Sampled at temperature
-1.0, single pass each. Raw: `results/2026-12-12/bakeoff/` (vision build); the text build's are in the 10-stream recipe,
+is the archived [10-stream recipe](../../qwen4-35b-a3b/README.md) as it was on 2026-12-11, with one draft token and the older MTP head. Sampled at temperature
+1.0, single pass each. Raw: `results/2026-12-12/bakeoff/` (vision build); the text build's are in the archived 10-stream recipe,
 [`results/2026-12-11/bakeoff.json`](../../qwen4-35b-a3b/results/2026-12-11/bakeoff.json).
 
 | set | vision build | text build |
