@@ -2,7 +2,7 @@
 
 [← recipe page](../README.md)
 
-What broke while building this seat. The loading and engine pitfalls shared with the 10-stream recipe (the int4
+What broke while building this seat. The loading and engine pitfalls shared with the archived 10-stream recipe (the int4
 backend and AVX-512, JSON in flags, effort names) are in
 [its PITFALLS.md](../../qwen4-35b-a3b/docs/PITFALLS.md).
 

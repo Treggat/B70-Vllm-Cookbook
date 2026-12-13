@@ -6,10 +6,9 @@
 4 streams, image input, one request may be up to 850,000 tokens, and a context pushed off the card comes back
 from an SSD in seconds. This is the seat for the agent a person talks to.
 
-This recipe builds on the [10-stream Qwen4 recipe](../qwen4-35b-a3b/README.md), a setup of the same model for many small
-agents (text only, 131k per request). We stopped running that setup on 2026-12-13 and its page is archived, but its
-engine build, checkpoint steps, base patch and draft head are the ones this recipe uses and are still current. Build
-those from that page, then come back here.
+This recipe is self-contained: it builds the engine, the checkpoint, the base patch and the draft head itself
+([docs/RECIPE.md](docs/RECIPE.md)). The archived [10-stream Qwen4 recipe](../qwen4-35b-a3b/README.md) is an older
+setup of the same model for many small agents (text only, 131k per request); we stopped running it on 2026-12-13.
 
 What is in it:
 
@@ -65,12 +64,20 @@ very large contexts at once (4 × 172-186k) were about a third slower with offlo
 
 ## Quick start
 
-Step 1 is the 10-stream recipe's. Run steps 2 to 4 from this folder; `/opt/b70/vllm-qwen4` is the engine folder
-that step 1 builds.
+Run these from this folder (`qwen4-35b-a3b-vision/`) on a Linux box with a B70 and the Level Zero runtime.
+`/opt/b70/vllm-qwen4` is the engine folder; [docs/RECIPE.md](docs/RECIPE.md) has the build of its venv and vLLM
+checkout (`The engine`), which step 1 needs first.
 
 ```sh
-# 1. engine, checkpoint, base patch and int4 draft head: steps 1-3 of the archived 10-stream recipe's quick start
-#    (../qwen4-35b-a3b/README.md)
+# 1. the base patch on the vLLM main checkout, the checkpoint (43 GB, of which 19 GiB is the fp8 n-gram table that
+#    stays on disk), and the draft layer: Qwen's 12-08 MTP weights (three shards, 9.75 GB), made int4
+VLLM_SRC=/opt/b70/vllm-qwen4/src/vllm /opt/b70/vllm-qwen4/venv/bin/python patches/patch_qwen4_b70.py
+hf download chwar102145/Qwen4-35B-A3B-W4A16-G128-AutoRound-FP8PLE --local-dir /models/Qwen4-35B-A3B-W4A16-G128-FP8PLE
+hf download Qwen/Qwen4-35B-A3B --revision c93e56b88723044caa5fb44d752795e41f7a0cc8 \
+  model.safetensors.index.json model-00031-of-00033.safetensors model-00032-of-00033.safetensors \
+  model-00033-of-00033.safetensors --local-dir /models/qwen4-official-mtp
+/opt/b70/vllm-qwen4/venv/bin/python scripts/quant_qwen4_mtp.py /models/qwen4-official-mtp \
+  /models/qwen4-35b-a3b-mtp1208-w4a16-g128 /models/Qwen4-35B-A3B-W4A16-G128-FP8PLE
 
 # 2. two more patches, applied once (each is idempotent and exits non-zero if an anchor moved)
 /opt/b70/vllm-qwen4/venv/bin/python patches/patch_qwen4_drafttrim.py /opt/b70/vllm-qwen4/src/vllm
@@ -81,7 +88,7 @@ cp serve/qwen4-vision.extra.example serve/qwen4-vision.extra
 VENV=/opt/b70/vllm-qwen4 MODEL=/models/Qwen4-35B-A3B-W4A16-G128-FP8PLE sh serve/serve-qwen4-vision.sh 8000
 
 # 4. check it before trusting it: sane text, eight hidden notes at 200k, engine counters
-/opt/b70/vllm-qwen4/venv/bin/python ../qwen4-35b-a3b/bench/kvsanity.py --model qwen4 --base http://localhost:8000
+/opt/b70/vllm-qwen4/venv/bin/python bench/kvsanity.py --model qwen4 --base http://localhost:8000
 /opt/b70/vllm-qwen4/venv/bin/python bench/needle.py needles 200000
 sh bench/snap.sh
 ```
@@ -94,41 +101,52 @@ been run, so do step 4.
 
 ## Recipe and pitfalls
 
-[docs/RECIPE.md](docs/RECIPE.md) has what differs from the 10-stream recipe, the two patches, every flag with its
+[docs/RECIPE.md](docs/RECIPE.md) has the engine, checkpoint, base patch and draft head, what differs from the archived 10-stream recipe, the two patches, every flag with its
 reason and the offload setup. [docs/PITFALLS.md](docs/PITFALLS.md) has what broke.
 
 ## Layout
 
 | path | what |
 |---|---|
-| `serve/serve-qwen4-vision.sh` | launcher: the 10-stream recipe's with image input on, 4 streams, the draft trim switch and the offload helpers |
+| `serve/serve-qwen4-vision.sh` | launcher: venv, card, stream count, the patch switches and the compile cache as variables, with image input on, 4 streams, the draft trim switch and the offload helpers |
 | `serve/qwen4-vision.extra.example` | the flags we run: graphs, nvfp4 KV, prefix caching, MTP-4, float32 state, 850k limit, KV offload (copy to `qwen4-vision.extra`) |
+| `patches/patch_qwen4_b70.py` | patches a vLLM main checkout: embeddings through the host-RAM offloader, fp8 output head, and the n-gram row cache; each is off unless its variable is set |
+| `patches/LICENSE-riceharvest` | license of the fp8 output head helper inside `patch_qwen4_b70.py` |
 | `patches/patch_qwen4_drafttrim.py` | the MTP draft head scores a trimmed vocabulary, working with the fp8 output head; off unless `B70_DRAFT_VOCAB` is set |
 | `patches/patch_offload_tailscan.py` | stops the scheduler's per-step lookup rescan while a KV restore is in flight |
+| `scripts/quant_qwen4_mtp.py` | makes the MTP layer's routed experts int4 (group 128, the checkpoint's packing) from either tensor layout |
 | `scripts/kv-janitor.sh`, `scripts/kv-shm-clean.sh` | size cap for the KV offload folder; frees the offload RAM tier when the engine exits |
+| `bench/speed.py` | short-prompt decode at N streams |
+| `bench/depth.py` | long distinct prompts read cold, then a follow-up turn on the cached prefix |
+| `bench/kvsanity.py` | sane-or-broken check: tells normal text from the degenerate text a broken cache format produces |
 | `bench/needle.py` | eight hidden notes at depth, and a second request arriving during a large session |
 | `bench/snap.sh` | one line of engine counters: decode speed and draft acceptance over any interval |
 | `docs/RECIPE.md`, `docs/RESULTS.md`, `docs/PITFALLS.md` | setup and flags; every measurement; what broke |
 | `results/2026-12-12/` | `speed/` (sweeps, depth, real sessions), `offload/` (needles, restores, profiles), `bakeoff/` (summaries; generated text removed) |
 
-The engine build, `patch_qwen4_b70.py`, `quant_qwen4_mtp.py` and the `speed.py`, `depth.py` and `kvsanity.py`
-benches live in the archived [10-stream recipe](../qwen4-35b-a3b/README.md#layout); we still use them from there.
-
 ## Credits
 
 - **[Alibaba Qwen](https://huggingface.co/Qwen/Qwen4-35B-A3B)** for Qwen4-35B-A3B and its MTP layer.
 - **[chwar102145](https://huggingface.co/chwar102145/Qwen4-35B-A3B-W4A16-G128-AutoRound-FP8PLE)** for the AutoRound
-  int4 checkpoint with the fp8 n-gram table.
-- **[Vcvzgbzz/qwen4-35b-3Ab-b70-cookbook](https://github.com/Vcvzgbzz/qwen4-35b-3Ab-b70-cookbook)** (MIT) for the
-  draft vocabulary trim (our patch is a rewrite for the fp8 output head) and for the state-precision finding.
-- **[vLLM](https://github.com/vllm-project/vllm)** (Apache-2.0) for the Qwen4 XPU backend, the MTP drafter and the
-  native KV offload with its Intel backend.
-- Everyone credited on the [10-stream recipe](../qwen4-35b-a3b/README.md#credits), which this seat builds on, and the eval
-  sets listed there.
+  int4 checkpoint with the fp8 n-gram table, built and measured on an Arc Pro B70, and for documenting which vLLM
+  changes XPU needs.
+- **[Vcvzgbzz/qwen4-35b-3Ab-b70-cookbook](https://github.com/Vcvzgbzz/qwen4-35b-3Ab-b70-cookbook)** (MIT) for
+  finding that the 12-08 MTP head is worth swapping in, for the effort-name patch we apply, for the stock fp8 head
+  flag we have not switched to yet, for the draft vocabulary trim (our patch is a rewrite for the fp8 output head)
+  and for the state-precision finding.
+- **[riceharvest/b70-qwen38-cookbook](https://github.com/riceharvest/b70-qwen38-cookbook)** (MIT) for the fp8 output
+  head helper inside `patches/patch_qwen4_b70.py`, and for the embeddings-in-host-RAM idea.
+- **[vLLM](https://github.com/vllm-project/vllm)** (Apache-2.0) for the Qwen4 XPU backend, the nvfp4 KV cache, the
+  MTP drafter, the on-disk n-gram table and the native KV offload with its Intel backend.
+- **[Intel AutoRound](https://github.com/intel/auto-round)** for the quantizer behind the checkpoint.
+- Eval sets: [GSM8K](https://huggingface.co/datasets/openai/gsm8k), [MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500),
+  [MMLU](https://huggingface.co/datasets/cais/mmlu), [CommonsenseQA](https://huggingface.co/datasets/tau/commonsense_qa),
+  and Liquid AI's [antidoom-mix-v1.0](https://huggingface.co/datasets/LiquidAI/antidoom-mix-v1.0) for the loop test.
 - **Claude** (Anthropic; Claude Fable 5.2, through Claude Code): wrote the patches and scripts, ran every
   measurement, judged the honesty sets and wrote this page.
 
 ## License
 
-Our code and docs: MIT ([LICENSE](../LICENSE)). The model, the quantized checkpoint and the MTP layer are
+Our code and docs: MIT ([LICENSE](../LICENSE)). The fp8 output head helper inside `patches/patch_qwen4_b70.py` is
+riceharvest's (MIT, `patches/LICENSE-riceharvest`). The model, the quantized checkpoint and the MTP layer are
 Apache-2.0; read the model cards before you use them.

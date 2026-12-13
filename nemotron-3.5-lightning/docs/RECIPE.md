@@ -68,7 +68,7 @@ same acceptance ([RESULTS](RESULTS.md#step-by-step-speed-edits)).
 ## The engine
 
 vLLM main at commit `0b77a0f7` (reports `0.1.dev1+g0b77a0f7d`), built from source for XPU exactly as in the Qwen4
-recipe ([its RECIPE, "The engine"](../../qwen4-35b-a3b/docs/RECIPE.md#the-engine)), plus one optional patch for the
+recipe ([its RECIPE, "The engine"](../../qwen4-35b-a3b-vision/docs/RECIPE.md#the-engine)), plus one optional patch for the
 fp8 lm_head. We serve Nemotron from the same venv as Qwen4. Run from this recipe's folder:
 
 ```sh

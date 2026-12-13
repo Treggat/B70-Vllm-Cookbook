@@ -1,6 +1,6 @@
 #!/bin/sh
 # Serve Qwen4-35B-A3B WITH image input on one Arc Pro B70: 4 streams, one request up to 850k tokens, optional KV
-# offload to a drive (docs/RECIPE.md). Same engine and patch as the 10-stream recipe's serve-qwen4.sh; the differences are no
+# offload to a drive (docs/RECIPE.md). Derived from the archived 10-stream recipe's serve-qwen4.sh; the differences are no
 # --language-model-only, 4 streams, the draft vocabulary trim, and the offload helpers.
 # Usage: VENV=/opt/b70/vllm-qwen4 MODEL=/models/Qwen4-35B-A3B-W4A16-G128-FP8PLE sh serve-qwen4-vision.sh <port>
 #
@@ -9,7 +9,7 @@
 #   MODEL        model dir: the int4 AutoRound checkpoint with the fp8 n-gram table, as downloaded
 #   SERVED_NAME  model id clients send (default qwen4)
 #   CARD         Level Zero device index for ZE_AFFINITY_MASK (default 0)
-#   EMBED_UVA, LMHEAD_FP8, PLE_CACHE, INT4_BACKEND   as in the 10-stream recipe's launcher
+#   EMBED_UVA, LMHEAD_FP8, PLE_CACHE, INT4_BACKEND   the base patch's switches and the int4 backend (docs/RECIPE.md)
 #   STREAMS      --max-num-seqs (default 4 here)
 #   DRAFT_VOCAB  rows the MTP draft head scores (default 98304; 0 = the full vocabulary). Needs
 #                ../patches/patch_qwen4_drafttrim.py applied.

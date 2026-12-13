@@ -94,7 +94,7 @@ context, more loops, and a line that went missing from an edit), fp16 Mamba stat
 ## Quick start
 
 Run these from this folder (`nemotron-3.5-lightning/`) on a Linux box with a B70 and the Level Zero runtime. Step 1
-needs the vLLM main venv from the Qwen4 recipe ([its RECIPE](../qwen4-35b-a3b/docs/RECIPE.md#the-engine)) at
+needs the vLLM main venv from the Qwen4 recipe ([its RECIPE](../qwen4-35b-a3b-vision/docs/RECIPE.md#the-engine)) at
 `/opt/b70/vllm-qwen4`.
 
 ```sh

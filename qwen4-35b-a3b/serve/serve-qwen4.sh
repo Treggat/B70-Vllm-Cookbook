@@ -3,7 +3,7 @@
 # Usage: VENV=/opt/b70/vllm-qwen4 MODEL=/models/Qwen4-35B-A3B-W4A16-G128-FP8PLE sh serve-qwen4.sh <port>
 #
 # Variables (all optional except VENV and MODEL):
-#   VENV         venv dir (holds venv/ and src/, vLLM main built for XPU, ../patches/patch_qwen4_b70.py applied)
+#   VENV         venv dir (holds venv/ and src/, vLLM main built for XPU, ../../qwen4-35b-a3b-vision/patches/patch_qwen4_b70.py applied)
 #   MODEL        model dir: chwar102145/Qwen4-35B-A3B-W4A16-G128-AutoRound-FP8PLE as downloaded
 #   SERVED_NAME  model id clients send (default qwen4)
 #   CARD         Level Zero device index for ZE_AFFINITY_MASK (default 0; on our 2-card box 0 = first, 1 = second)

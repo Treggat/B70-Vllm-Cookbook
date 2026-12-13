@@ -8,7 +8,7 @@ It installs riceharvest's helper (b70_target_lmhead_fp8.py beside this file, MIT
 vllm/model_executor/models/b70_target_lmhead_fp8.py and hooks two files:
   model_executor/layers/logits_processor.py   _apply_head: use the fp8 head when one was built
   the NemotronH model file                    NemotronHForCausalLM.load_weights: build it after loading
-If the tree already carries the Qwen4 recipe's patch (../../qwen4-35b-a3b/patches/patch_qwen4_b70.py), its copy of
+If the tree already carries the Qwen4 recipe's patch (../../qwen4-35b-a3b-vision/patches/patch_qwen4_b70.py), its copy of
 the same helper and its logits_processor hook are reused and only the model file is edited. That is the branch we
 run; the stand-alone branch on vLLM main is written the same way but was not run on our card.
 At load the BF16 head (131,072 x 2,688) is converted to per-row fp8 e4m3 and freed; logits then run through the XPU

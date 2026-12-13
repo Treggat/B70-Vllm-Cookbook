@@ -4,8 +4,8 @@
 
 **We no longer run this setup.** [Nemotron 3.5 Lightning](../nemotron-3.5-lightning/README.md) took the many-agents seat
 back on 2026-12-13. The same checkpoint still runs as our [main-agent seat](../qwen4-35b-a3b-vision/README.md), and
-that recipe and the Nemotron one use the engine build described here. The page is kept as it is and is no longer
-updated.
+that recipe and the Nemotron one use the engine build now described in the active recipe's
+[RECIPE.md](../qwen4-35b-a3b-vision/docs/RECIPE.md#the-engine). The page is kept as it is and is no longer updated.
 
 A recipe for serving Alibaba's **Qwen4-35B-A3B** (a multimodal MoE with about 3B active parameters, a hybrid of
 Gated DeltaNet and sparse attention, and a 20B-parameter n-gram embedding table) on **one Arc Pro B70 (32 GB)**, at
@@ -55,13 +55,13 @@ file is in [docs/RESULTS.md](docs/RESULTS.md).
 | Nemotron 3.5 Lightning at 16 streams (from its own page) | 1,827,858 | 114k | 220.9 / 550.8 / 1,114.4 t/s (1 / 4 / 16) |
 
 "Short prompts" is one coding prompt per stream (an ISO date parser with tests, 600 output tokens, thinking off,
-temperature 0.7), summed over streams, from [`bench/speed.py`](bench/speed.py). Nemotron's row is from a different
+temperature 0.7), summed over streams, from [`bench/speed.py`](../qwen4-35b-a3b-vision/bench/speed.py). Nemotron's row is from a different
 harness and day.
 
 ### Behind long prompts
 
 Each stream reads a distinct chunk of source code cold, then sends a follow-up turn on the cached prefix
-([`bench/depth.py`](bench/depth.py)). Decode is measured after the first byte. Measured at
+([`bench/depth.py`](../qwen4-35b-a3b-vision/bench/depth.py)). Decode is measured after the first byte. Measured at
 `--gpu-memory-utilization 0.97` (pool 1,040,440); we run 0.96.
 
 | streams | prompt size | cold read, time to first token | follow-up, time to first token | follow-up decode per stream |
@@ -104,8 +104,8 @@ Read it like this:
 Run these from this folder (`qwen4-35b-a3b/`) on a Linux box with a B70 and the Level Zero runtime.
 
 ```sh
-# 1. vLLM main for XPU in its own venv, then the patch (docs/RECIPE.md has the build)
-VLLM_SRC=/opt/b70/vllm-qwen4/src/vllm /opt/b70/vllm-qwen4/venv/bin/python patches/patch_qwen4_b70.py
+# 1. vLLM main for XPU in its own venv, then the patch (../qwen4-35b-a3b-vision/docs/RECIPE.md has the build)
+VLLM_SRC=/opt/b70/vllm-qwen4/src/vllm /opt/b70/vllm-qwen4/venv/bin/python ../qwen4-35b-a3b-vision/patches/patch_qwen4_b70.py
 
 # 2. the checkpoint (43 GB, of which 19 GiB is the fp8 n-gram table that stays on disk)
 hf download chwar102145/Qwen4-35B-A3B-W4A16-G128-AutoRound-FP8PLE --local-dir /models/Qwen4-35B-A3B-W4A16-G128-FP8PLE
@@ -114,7 +114,7 @@ hf download chwar102145/Qwen4-35B-A3B-W4A16-G128-AutoRound-FP8PLE --local-dir /m
 hf download Qwen/Qwen4-35B-A3B --revision c93e56b88723044caa5fb44d752795e41f7a0cc8 \
   model.safetensors.index.json model-00031-of-00033.safetensors model-00032-of-00033.safetensors \
   model-00033-of-00033.safetensors --local-dir /models/qwen4-official-mtp
-/opt/b70/vllm-qwen4/venv/bin/python scripts/quant_qwen4_mtp.py /models/qwen4-official-mtp \
+/opt/b70/vllm-qwen4/venv/bin/python ../qwen4-35b-a3b-vision/scripts/quant_qwen4_mtp.py /models/qwen4-official-mtp \
   /models/qwen4-35b-a3b-mtp1208-w4a16-g128 /models/Qwen4-35B-A3B-W4A16-G128-FP8PLE
 
 # 4. serve
@@ -122,9 +122,9 @@ cp serve/qwen4.extra.example serve/qwen4.extra
 VENV=/opt/b70/vllm-qwen4 MODEL=/models/Qwen4-35B-A3B-W4A16-G128-FP8PLE CARD=0 sh serve/serve-qwen4.sh 8000
 
 # 5. check it before trusting it
-python bench/kvsanity.py --model qwen4 --base http://localhost:8000
+python ../qwen4-35b-a3b-vision/bench/kvsanity.py --model qwen4 --base http://localhost:8000
 python ../gpt-oss-20b/bench/tool_flow.py http://localhost:8000 qwen4 --sessions 10 --turns 8
-python bench/speed.py 1,4,10
+python ../qwen4-35b-a3b-vision/bench/speed.py 1,4,10
 ```
 
 The first load takes about 4 to 5 minutes (Triton kernels and graph capture). If your draft folder is somewhere
@@ -137,12 +137,7 @@ else, change the path in `serve/qwen4.extra`. Thinking is on by default; `reason
 |---|---|
 | `serve/serve-qwen4.sh` | launcher: venv, card, stream count, the patch switches and the compile cache as variables |
 | `serve/qwen4.extra.example` | the flags for graphs, nvfp4 KV, prefix caching, MTP-2 with the int4 head, 16-bit state, embeddings in host RAM (copy to `qwen4.extra`) |
-| `patches/patch_qwen4_b70.py` | patches a vLLM main checkout: embeddings through the host-RAM offloader, fp8 output head, and the n-gram row cache; each is off unless its variable is set |
-| `patches/LICENSE-riceharvest` | license of the fp8 output head helper inside the patch |
-| `scripts/quant_qwen4_mtp.py` | makes the MTP layer's routed experts int4 (group 128, the checkpoint's packing) from either tensor layout |
-| `bench/speed.py` | short-prompt decode at N streams |
-| `bench/depth.py` | long distinct prompts read cold, then a follow-up turn on the cached prefix |
-| `bench/kvsanity.py` | sane-or-broken check: tells normal text from the degenerate text a broken cache format produces |
+| `../qwen4-35b-a3b-vision/` | the base patch (`patches/patch_qwen4_b70.py` and its `LICENSE-riceharvest`), the draft-head script (`scripts/quant_qwen4_mtp.py`) and the benches (`bench/speed.py`, `bench/depth.py`, `bench/kvsanity.py`) now live in the [active recipe](../qwen4-35b-a3b-vision/README.md#layout) |
 | `results/2026-12-11/` | pool ladder, draft sweeps, n-gram table modes, depth runs, checks, graded and honesty summaries, the soak |
 
 ## Credits
@@ -155,7 +150,7 @@ else, change the path in `serve/qwen4.extra`. Thinking is on by default; `reason
   finding that the 12-08 MTP head is worth swapping in, for the effort-name patch we apply, and for the stock fp8
   head flag we have not switched to yet.
 - **[riceharvest/b70-qwen38-cookbook](https://github.com/riceharvest/b70-qwen38-cookbook)** (MIT) for the fp8 output
-  head helper inside `patches/patch_qwen4_b70.py`, and for the embeddings-in-host-RAM idea.
+  head helper inside `patch_qwen4_b70.py` (now in the active recipe), and for the embeddings-in-host-RAM idea.
 - **[vLLM](https://github.com/vllm-project/vllm)** (Apache-2.0) for the Qwen4 XPU backend, the nvfp4 KV cache, the
   MTP drafter and the on-disk n-gram table.
 - **[Intel AutoRound](https://github.com/intel/auto-round)** for the quantizer behind the checkpoint.
@@ -167,6 +162,6 @@ else, change the path in `serve/qwen4.extra`. Thinking is on by default; `reason
 
 ## License
 
-Our code and docs: MIT ([LICENSE](../LICENSE)). The fp8 output head helper inside `patches/patch_qwen4_b70.py` is
-riceharvest's (MIT, `patches/LICENSE-riceharvest`). The model, the quantized checkpoint and the MTP layer are
+Our code and docs: MIT ([LICENSE](../LICENSE)). The fp8 output head helper inside [`patch_qwen4_b70.py`](../qwen4-35b-a3b-vision/patches/patch_qwen4_b70.py) is
+riceharvest's (MIT, [`LICENSE-riceharvest`](../qwen4-35b-a3b-vision/patches/LICENSE-riceharvest)). The model, the quantized checkpoint and the MTP layer are
 Apache-2.0; read the model cards before you use them.

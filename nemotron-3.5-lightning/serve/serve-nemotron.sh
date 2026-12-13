@@ -1,6 +1,6 @@
 #!/bin/sh
 # Serve NVIDIA Nemotron 3.5 Lightning 30B-A3B (W4A16) on one Arc Pro B70 with a vLLM main XPU venv (commit 0b77a0f7,
-# built as in ../../qwen4-35b-a3b/docs/RECIPE.md): 10 streams, a 400k window, and optional KV offload to a drive.
+# built as in ../../qwen4-35b-a3b-vision/docs/RECIPE.md): 10 streams, a 400k window, and optional KV offload to a drive.
 # The vLLM 0.32 launcher (16 streams, 131k) is one commit back; KV offload hangs on 0.32 (docs/PITFALLS.md).
 # Usage: VENV=/opt/b70/vllm-qwen4 MODEL=/models/nemotron-3.5-lightning-w4a16 sh serve-nemotron.sh <port>
 #
