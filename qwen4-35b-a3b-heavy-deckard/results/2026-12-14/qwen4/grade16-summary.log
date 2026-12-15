@@ -1,0 +1,6 @@
+grade16-mode-none.jsonl (16000-token cap): 44/50 = 88.0% correct, 0 hit max_tokens, 0 loops
+    gsm8k     15/ 15 = 100.0%   capped 0   loops 0
+    math500    8/ 10 =  80.0%   capped 0   loops 0
+    mmlu      13/ 15 =  86.7%   capped 0   loops 0
+    csqa       8/ 10 =  80.0%   capped 0   loops 0
+    completion tokens: total 24,834, mean 497, median 302; summed request seconds 296

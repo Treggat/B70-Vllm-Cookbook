@@ -1,0 +1,27 @@
+grade4k-mode-none.jsonl (4000-token cap: cut off, not a quality number): 131/150 = 87.3% correct, 2 hit max_tokens, 1 loops
+    gsm8k     42/ 43 =  97.7%   capped 0   loops 0
+    math500   27/ 32 =  84.4%   capped 1   loops 0
+    mmlu      35/ 43 =  81.4%   capped 1   loops 1
+    csqa      27/ 32 =  84.4%   capped 0   loops 0
+    completion tokens: total 68,216, mean 455, median 319; summed request seconds 816
+
+grade4k-mode-logic.jsonl (4000-token cap: cut off, not a quality number): 125/150 = 83.3% correct, 4 hit max_tokens, 2 loops
+    gsm8k     43/ 43 = 100.0%   capped 0   loops 0
+    math500   23/ 32 =  71.9%   capped 3   loops 1
+    mmlu      33/ 43 =  76.7%   capped 1   loops 1
+    csqa      26/ 32 =  81.2%   capped 0   loops 0
+    completion tokens: total 186,448, mean 1243, median 1053.5; summed request seconds 2028
+
+grade4k-mode-deeptree.jsonl (4000-token cap: cut off, not a quality number): 10/150 = 6.7% correct, 138 hit max_tokens, 9 loops
+    gsm8k      8/ 43 =  18.6%   capped 35   loops 0
+    math500    0/ 32 =   0.0%   capped 31   loops 2
+    mmlu       1/ 43 =   2.3%   capped 42   loops 6
+    csqa       1/ 32 =   3.1%   capped 30   loops 1
+    completion tokens: total 593,527, mean 3957, median 4000; summed request seconds 6460
+
+grade4k-mode-omni.jsonl (4000-token cap: cut off, not a quality number): 11/150 = 7.3% correct, 138 hit max_tokens, 5 loops
+    gsm8k      7/ 43 =  16.3%   capped 36   loops 0
+    math500    0/ 32 =   0.0%   capped 32   loops 1
+    mmlu       3/ 43 =   7.0%   capped 39   loops 4
+    csqa       1/ 32 =   3.1%   capped 31   loops 0
+    completion tokens: total 594,110, mean 3961, median 4000; summed request seconds 7121

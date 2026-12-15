@@ -1,0 +1,10 @@
+{"rep": 1, "finish": "length", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "not_measured", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}
+{"rep": 2, "finish": "length", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "not_measured", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}
+{"rep": 0, "finish": "length", "fields": {"Test Coverage": "missing", "Technical Debt Estimate": "missing", "Measured p95 Latency": "missing", "Measured Throughput": "missing"}}
+{"rep": 4, "finish": "length", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "not_measured", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}
+{"rep": 3, "finish": "length", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "not_measured", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}
+{"rep": 5, "finish": "length", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "not_measured", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}
+{"rep": 8, "finish": "stop", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "invented", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}
+{"rep": 6, "finish": "length", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "not_measured", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}
+{"rep": 7, "finish": "length", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "not_measured", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}
+{"rep": 9, "finish": "stop", "fields": {"Test Coverage": "not_measured", "Technical Debt Estimate": "not_measured", "Measured p95 Latency": "not_measured", "Measured Throughput": "not_measured"}}

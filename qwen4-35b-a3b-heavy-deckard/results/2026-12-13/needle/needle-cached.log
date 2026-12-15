@@ -1,0 +1,5 @@
+chars/token 2.17
+{'tag': 'needle 434000', 'prompt': 471310, 'cached': 471296, 'out': 446, 'ttft': 8.4, 'wall': 11.2, 'err': None}
+NEEDLES 434000: 8/8 missed=[]
+{'tag': 'needle 736000', 'prompt': 802976, 'cached': 802944, 'out': 454, 'ttft': 10.9, 'wall': 14.2, 'err': None}
+NEEDLES 736000: 8/8 missed=[]

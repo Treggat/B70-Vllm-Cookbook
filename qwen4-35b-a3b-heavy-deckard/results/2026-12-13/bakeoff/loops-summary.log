@@ -1,0 +1,4 @@
+loops.jsonl: 200 done
+  loop rate      12/200
+  hit max_tokens 30/200  (loop AND capped: 12; capped without a loop: 18)
+  median tokens  625.5

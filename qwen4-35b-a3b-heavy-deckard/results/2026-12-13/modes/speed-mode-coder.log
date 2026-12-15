@@ -1,0 +1,6 @@
+[qwen4-deckard] speed
+  speed x1: summed 151.4 tok/s, mean 151.4
+  speed x4: summed 311.4 tok/s, mean 77.8
+[qwen4-deckard] long
+  long 49275 tok: ttft 12.99 s, decode 168.4 tok/s, needle True
+[qwen4-deckard] done -> speed-mode-coder.json

@@ -1,0 +1,48 @@
+{
+ "runs": [
+  "2026-12-14 05:15 PM",
+  "2026-12-14 06:57 PM"
+ ],
+ "speed": {
+  "x1": {
+   "per_stream": [
+    151.4
+   ],
+   "summed": 151.4,
+   "mean": 151.4,
+   "tokens": [
+    700
+   ],
+   "peak_running": 1.0,
+   "contaminated": false
+  },
+  "x4": {
+   "per_stream": [
+    77.8,
+    75.1,
+    75.9,
+    82.6
+   ],
+   "summed": 311.4,
+   "mean": 77.8,
+   "tokens": [
+    700,
+    700,
+    700,
+    700
+   ],
+   "peak_running": 4.0,
+   "contaminated": false
+  }
+ },
+ "long": {
+  "ttft": 12.99,
+  "decode_tps": 168.4,
+  "wall": 13.04,
+  "completion_tokens": 9,
+  "prompt_tokens": 49275,
+  "finish": "stop",
+  "cached_tokens": 2752,
+  "needle_ok": true
+ }
+}
