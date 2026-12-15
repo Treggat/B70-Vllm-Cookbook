@@ -1,0 +1,6 @@
+[qwen4-deckard] speed
+  speed x1: summed 150.9 tok/s, mean 150.9
+  speed x4: summed 311.5 tok/s, mean 77.9
+[qwen4-deckard] long
+  long 51183 tok: ttft 13.38 s, decode 171.6 tok/s, needle True
+[qwen4-deckard] done -> speed-mode-agi-brainstorm-coder.json

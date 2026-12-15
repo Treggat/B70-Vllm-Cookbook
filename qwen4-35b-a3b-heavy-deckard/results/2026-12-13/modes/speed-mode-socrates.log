@@ -1,0 +1,6 @@
+[qwen4-deckard] speed
+  speed x1: summed 112.0 tok/s, mean 112.0
+  speed x4: summed 307.8 tok/s, mean 77.0
+[qwen4-deckard] long
+  long 46648 tok: ttft 28.09 s, decode 117.4 tok/s, needle True
+[qwen4-deckard] done -> speed-mode-socrates.json

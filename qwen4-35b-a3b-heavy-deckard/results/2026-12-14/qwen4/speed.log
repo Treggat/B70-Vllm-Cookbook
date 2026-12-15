@@ -1,0 +1,8 @@
+[qwen4] warm-up: Paris
+[qwen4] pool
+   {'pool_tokens': 936175, 'context_per_stream_at_16': 58510, 'cache_dtype': 'nvfp4', 'num_gpu_blocks': '478', 'block_size': '2176'}
+[qwen4] speed
+  speed x1: summed 145.5 tok/s, mean 145.5
+  speed x4: summed 367.5 tok/s, mean 91.9
+[qwen4] long
+  long 46530 tok: ttft 22.57 s, decode 143.9 tok/s, needle True

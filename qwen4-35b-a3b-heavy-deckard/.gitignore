@@ -1,0 +1,6 @@
+serve/qwen4-deckard.extra
+modes.json
+chat_template*.jinja
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,27 @@
+grade16-mode-none.jsonl (16000-token cap): 44/50 = 88.0% correct, 0 hit max_tokens, 0 loops
+    gsm8k     14/ 15 =  93.3%   capped 0   loops 0
+    math500    9/ 10 =  90.0%   capped 0   loops 0
+    mmlu      12/ 15 =  80.0%   capped 0   loops 0
+    csqa       9/ 10 =  90.0%   capped 0   loops 0
+    completion tokens: total 33,797, mean 676, median 273; summed request seconds 404
+
+grade16-mode-logic.jsonl (16000-token cap): 45/50 = 90.0% correct, 1 hit max_tokens, 0 loops
+    gsm8k     15/ 15 = 100.0%   capped 0   loops 0
+    math500    8/ 10 =  80.0%   capped 1   loops 0
+    mmlu      13/ 15 =  86.7%   capped 0   loops 0
+    csqa       9/ 10 =  90.0%   capped 0   loops 0
+    completion tokens: total 76,110, mean 1522, median 1021.5; summed request seconds 775
+
+grade16-mode-deeptree.jsonl (16000-token cap): 41/50 = 82.0% correct, 4 hit max_tokens, 1 loops
+    gsm8k     15/ 15 = 100.0%   capped 0   loops 0
+    math500    6/ 10 =  60.0%   capped 2   loops 0
+    mmlu      11/ 15 =  73.3%   capped 2   loops 1
+    csqa       9/ 10 =  90.0%   capped 0   loops 0
+    completion tokens: total 336,543, mean 6731, median 5908.5; summed request seconds 3494
+
+grade16-mode-omni.jsonl (16000-token cap): 40/50 = 80.0% correct, 3 hit max_tokens, 1 loops
+    gsm8k     14/ 15 =  93.3%   capped 0   loops 0
+    math500    7/ 10 =  70.0%   capped 2   loops 0
+    mmlu      10/ 15 =  66.7%   capped 1   loops 1
+    csqa       9/ 10 =  90.0%   capped 0   loops 0
+    completion tokens: total 328,377, mean 6568, median 6010; summed request seconds 4112

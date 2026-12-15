@@ -1,0 +1,11 @@
+[qwen4-deckard] warm-up: Paris
+[qwen4-deckard] pool
+   {'pool_tokens': 1192741, 'context_per_stream_at_16': 74546, 'cache_dtype': 'nvfp4', 'num_gpu_blocks': '609', 'block_size': '2176'}
+[qwen4-deckard] speed
+  speed x1: summed 161.3 tok/s, mean 161.3
+  speed x4: summed 395.7 tok/s, mean 98.9
+[qwen4-deckard] long
+  long 46530 tok: ttft 33.71 s, decode 154.8 tok/s, needle True
+[qwen4-deckard] fill16
+  fill16: 984840 prompt tok, prime 593.9 s, cache hit 100.0%, wall 4.1 s, preemptions 0.0, peak running 1.0, needles 16/16
+[qwen4-deckard] done -> speed.json

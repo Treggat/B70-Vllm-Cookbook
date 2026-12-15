@@ -1,0 +1,6 @@
+grade.jsonl: 593/700 = 84.7% correct, 21 hit max_tokens, 4 loops
+    gsm8k    192/200 =  96.0%   capped 0   loops 0
+    math500  125/150 =  83.3%   capped 7   loops 1
+    mmlu     164/200 =  82.0%   capped 9   loops 3
+    csqa     112/150 =  74.7%   capped 5   loops 0
+    completion tokens: total 384,359, mean 549, median 337.5; summed request seconds 4324

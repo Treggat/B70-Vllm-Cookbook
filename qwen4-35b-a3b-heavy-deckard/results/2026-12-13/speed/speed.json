@@ -1,0 +1,104 @@
+{
+ "runs": [
+  "2026-12-13 11:28 PM"
+ ],
+ "pool": {
+  "pool_tokens": 1192741,
+  "context_per_stream_at_16": 74546,
+  "cache_dtype": "nvfp4",
+  "num_gpu_blocks": "609",
+  "block_size": "2176"
+ },
+ "speed": {
+  "x1": {
+   "per_stream": [
+    161.3
+   ],
+   "summed": 161.3,
+   "mean": 161.3,
+   "tokens": [
+    700
+   ],
+   "peak_running": 1.0,
+   "contaminated": false
+  },
+  "x4": {
+   "per_stream": [
+    100.5,
+    93.9,
+    101.6,
+    99.7
+   ],
+   "summed": 395.7,
+   "mean": 98.9,
+   "tokens": [
+    700,
+    700,
+    700,
+    700
+   ],
+   "peak_running": 4.0,
+   "contaminated": false
+  }
+ },
+ "long": {
+  "ttft": 33.71,
+  "decode_tps": 154.8,
+  "wall": 33.77,
+  "completion_tokens": 9,
+  "prompt_tokens": 46530,
+  "finish": "stop",
+  "cached_tokens": 0,
+  "needle_ok": true
+ },
+ "fill16": {
+  "streams": 16,
+  "target_tokens": 69000,
+  "prime_wall": 593.9,
+  "wall": 4.1,
+  "prompt_tokens_total": 984840,
+  "cache_hit": 1.0,
+  "needle_hits": 16,
+  "preemptions": 0.0,
+  "ttft": [
+   0.37,
+   0.37,
+   0.6,
+   0.82,
+   1.06,
+   1.42,
+   1.59,
+   1.89,
+   2.17,
+   2.18,
+   2.58,
+   2.75,
+   2.94,
+   3.15,
+   3.47,
+   3.85
+  ],
+  "decode_tps": [
+   124.1,
+   26.3,
+   135.1,
+   280.3,
+   26.7,
+   26.0,
+   168.3,
+   168.4,
+   169.5,
+   165.7,
+   214.0,
+   141.1,
+   25.4,
+   51.8,
+   105.4,
+   25.9
+  ],
+  "peak_kv_usage": 0.19736842105263153,
+  "peak_running": 1.0,
+  "peak_waiting": 1.0
+ },
+ "note": "x16 removed: the seat runs 4 streams (peak_running 4), so a 16-stream line is not a 16-stream measurement"
+}
