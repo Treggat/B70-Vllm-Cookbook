@@ -53,6 +53,57 @@ A 50-question slice (the same items for every run) at a 16,000-token cap, no mod
 | hit the cap | 0 | 0 |
 | completion tokens, total | 24,834 | 33,797 |
 
+## What a right answer costs
+
+Added 2026-12-17 from the records above; nothing was re-run. Tokens per second says how fast a model writes, not
+how long you wait for a right answer, so this section divides all the time and all the tokens of a graded run by
+the answers it got right. A **blank** is a question that hit the token cap without a right answer: time paid for
+no answer. `bench/answer_cost.py` prints these numbers from any graded file; its output for the files below is
+`results/2026-12-17/answer-cost.log`.
+
+Heavy Deckard needs about 36% more time and 36% more tokens than Qwen 4 for each right answer on the 50-question slice,
+at the same score. Both runs: 16,000-token cap, no mode, three parallel workers, 2026-12-14. Raw:
+`results/2026-12-14/qwen4/grade16-mode-none.jsonl`, `results/2026-12-13/modes/grade16-mode-none.jsonl`.
+
+| | Qwen 4 | Heavy Deckard |
+|---|---|---|
+| right | 44 of 50 | 44 of 50 |
+| request seconds per right answer | 6.7 s | 9.2 s |
+| tokens written per right answer | 564 | 768 |
+| blanks | 0 | 0 |
+
+Deckard's one-stream decode speed was the higher of the two on short prompts ([Speed](#speed)), and it still
+waits longer per right answer here, because it writes more to get there. Fifty questions and one run each: read
+the direction, not the second decimal.
+
+The reasoning modes on the same slice, Heavy Deckard, same conditions. Raw: `results/2026-12-13/modes/grade16-mode-*.jsonl`.
+
+| mode | right | seconds per right answer | tokens per right answer | blanks | share of time spent on blanks |
+|---|---|---|---|---|---|
+| none | 44 of 50 | 9.2 s | 768 | 0 | 0% |
+| logic | 45 of 50 | 17.2 s | 1,691 | 1 | 16% |
+| deeptree | 41 of 50 | 85.2 s | 8,208 | 4 | 16% |
+| omni | 40 of 50 | 102.8 s | 8,209 | 3 | 11% |
+
+Logic buys one more right answer for 1.9 times the wait per right answer. Deeptree and omni cost 9 and 11 times
+the wait and get fewer right.
+
+The full 700-question set at the usual 4,000-token cap, Heavy Deckard only, three parallel workers, 2026-12-13.
+Raw: `results/2026-12-13/bakeoff/grade.jsonl`.
+
+| | Heavy Deckard |
+|---|---|
+| right | 593 of 700 |
+| request seconds per right answer | 7.3 s |
+| tokens written per right answer | 648 |
+| blanks | 21, taking 20% of the time (856 of 4,324 s) |
+
+There is no Qwen 4 column for the full set: its 2026-12-12 run used sixteen workers through our router onto a
+4-stream server, so its request seconds include time spent queued and do not compare with a three-worker run.
+
+Request seconds are each request's own wait, added up. They do not shrink with more workers, but requests slow
+each other down on a shared server, so compare only runs made with the same number of workers.
+
 ## Loops
 
 200 prompts from Liquid AI's antidoom-mix-v1.0, thinking on, sampled, 4,000-token cap. Raw:
