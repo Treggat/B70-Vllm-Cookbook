@@ -1,0 +1,140 @@
+# train.py log, 2026-12-15 20:05 to 2026-12-17 23:02: every eval, save and restart line, plus every 1000th step.
+# Per-source values of our six private sources are removed; the public sources are complete. Paths shortened.
+16:54:49 loaded in 586 s; projector 16.8 M params; world 2
+17:29:45 saved step 250
+17:30:56 eval step 250 loss 2.2674
+18:07:42 saved step 500
+18:08:32 eval step 500 loss 2.1384
+18:43:36 saved step 750
+18:44:22 eval step 750 loss 2.3097
+===== 2026-12-15 20:02:59 mixed run start: clotho=2,audiocaps=3,librispeech=2 =====
+20:05:04 projector initialised from <work>/ckpt-clotho-check/best-step500.pt
+20:05:04 loaded in 111 s; projector 16.8 M params; world 2
+21:23:57 saved step 500
+21:26:21 eval step 500 loss 2.5502
+22:46:58 step 1000 loss 2.4219 lr 9.94e-04 gnorm 0.34 clips/s 1.81 (x2 cards) target tok/s 67 mem 26.4 GiB
+22:46:59 saved step 1000
+===== 2026-12-15 22:47:15 mixed run restart: clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=1 (plus our own sources, left out here) =====
+============================================================
+============================================================
+===== 2026-12-15 22:50:44 mixed run restart (after checkpoint-load fix): clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=1 =====
+22:52:37 resumed from step 1000
+22:52:37 loaded in 99 s; projector 16.8 M params; world 2
+00:14:01 saved step 1500
+00:16:26 eval step 1500 loss 2.5047 | per source: audiocaps 2.323 clotho 2.519 common-voice 2.968 librispeech 2.766 ravdess 0.124 song-describer 3.144
+01:38:29 step 2000 loss 1.6504 lr 9.76e-04 gnorm 0.78 clips/s 1.75 (x2 cards) target tok/s 54 mem 26.5 GiB
+01:38:31 saved step 2000
+===== 2026-12-16 01:38:44 mixed run restart: clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=1 (plus our own sources, left out here) =====
+01:41:21 resumed from step 2000
+01:41:21 loaded in 141 s; projector 16.8 M params; world 2
+03:10:56 saved step 2500
+03:13:15 eval step 2500 loss 1.9462 | per source: audiocaps 2.371 clotho 2.866 common-voice 1.105 librispeech 0.183 ravdess 0.079 song-describer 3.743
+04:31:05 step 3000 loss 0.9049 lr 9.46e-04 gnorm 0.72 clips/s 2.04 (x2 cards) target tok/s 56 mem 26.5 GiB
+04:31:07 saved step 3000
+04:32:43 eval step 3000 loss 1.8301 | per source: audiocaps 2.243 clotho 2.528 common-voice 0.826 librispeech 0.213 ravdess 0.116 song-describer 3.468
+05:58:27 saved step 3500
+===== 2026-12-16 05:58:48 mixed run restart: clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=1,clotho-aqa=1,nsynth=0.5,fsd50k=2 (plus our own sources, left out here) =====
+06:01:21 resumed from step 3500
+06:01:21 loaded in 137 s; projector 16.8 M params; world 2
+07:18:17 step 4000 loss 0.9763 lr 9.05e-04 gnorm 0.89 clips/s 2.09 (x2 cards) target tok/s 53 mem 26.5 GiB
+07:18:19 saved step 4000
+07:21:12 eval step 4000 loss 1.8868 | per source: audiocaps 2.421 clotho 2.605 clotho-aqa 0.527 common-voice 0.733 fsd50k 1.680 librispeech 0.094 nsynth 0.804 ravdess 0.062 song-describer 3.690
+08:40:32 saved step 4500
+08:42:15 eval step 4500 loss 1.7456 | per source: audiocaps 2.159 clotho 2.465 clotho-aqa 0.641 common-voice 0.823 fsd50k 1.387 librispeech 0.226 nsynth 0.394 ravdess 0.132 song-describer 3.743
+10:00:12 step 5000 loss 0.9419 lr 8.54e-04 gnorm 0.54 clips/s 2.07 (x2 cards) target tok/s 52 mem 26.5 GiB
+10:00:14 saved step 5000
+10:01:29 eval step 5000 loss 2.1098 | per source: audiocaps 2.259 clotho 2.547 clotho-aqa 0.350 common-voice 0.562 fsd50k 1.653 librispeech 0.186 nsynth 0.544 ravdess 0.139 song-describer 4.197
+11:09:52 saved step 5500
+11:11:08 eval step 5500 loss 1.9018 | per source: audiocaps 2.222 clotho 2.366 clotho-aqa 0.735 common-voice 1.034 fsd50k 1.395 librispeech 0.250 nsynth 0.740 ravdess 0.153 song-describer 4.034
+12:18:19 step 6000 loss 1.1055 lr 7.94e-04 gnorm 0.64 clips/s 2.11 (x2 cards) target tok/s 57 mem 26.5 GiB
+12:18:21 saved step 6000
+===== 2026-12-16 12:23:40 mixed run restart: clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=0.3,clotho-aqa=1,nsynth=0.5,fsd50k=2,peoples-speech=1.5 (plus our own sources, left out here) =====
+12:25:40 resumed from step 6000
+12:25:40 loaded in 105 s; projector 16.8 M params; world 2
+13:33:35 saved step 6500
+13:34:52 eval step 6500 loss 1.6758 | per source: audiocaps 2.365 clotho 2.780 clotho-aqa 0.484 common-voice 0.594 fsd50k 1.448 librispeech 0.122 nsynth 0.612 peoples-speech 0.568 ravdess 0.015 song-describer 4.547
+14:45:03 step 7000 loss 0.5539 lr 7.27e-04 gnorm 0.50 clips/s 2.12 (x2 cards) target tok/s 58 mem 26.5 GiB
+14:45:04 saved step 7000
+===== 2026-12-16 14:45:20 mixed run restart: clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=0.3,clotho-aqa=1,nsynth=0.5,fsd50k=2,peoples-speech=1.5 (plus our own sources, left out here) =====
+14:47:49 resumed from step 7000
+14:47:49 loaded in 134 s; projector 16.8 M params; world 2
+15:54:24 saved step 7500
+15:55:41 eval step 7500 loss 1.4268 | per source: audiocaps 2.443 clotho 2.541 clotho-aqa 0.441 common-voice 0.558 fsd50k 1.275 librispeech 0.116 nsynth 0.397 peoples-speech 0.516 ravdess 0.001 song-describer 3.880
+===== 2026-12-16 15:55:50 mixed run restart: clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=0.3,clotho-aqa=1,nsynth=0.5,fsd50k=2,peoples-speech=1.5,vggsound=1.5 (plus our own sources, left out here) =====
+15:58:19 resumed from step 7500
+15:58:19 loaded in 133 s; projector 16.8 M params; world 2
+17:05:42 step 8000 loss 0.5608 lr 6.55e-04 gnorm 1.17 clips/s 2.46 (x2 cards) target tok/s 50 mem 26.5 GiB
+17:05:43 saved step 8000
+17:07:02 eval step 8000 loss 1.2909 | per source: audiocaps 2.342 clotho 2.430 clotho-aqa 0.469 common-voice 0.667 fsd50k 1.316 librispeech 0.091 nsynth 0.647 peoples-speech 0.767 ravdess 0.016 song-describer 3.410 vggsound 1.618
+===== 2026-12-16 17:11:03 mixed run restart: clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=0.3,clotho-aqa=1,nsynth=0.5,fsd50k=2,peoples-speech=1.5,vggsound=1.5,wavcaps=2 (plus our own sources, left out here) =====
+17:13:05 resumed from step 8000
+17:13:05 loaded in 107 s; projector 16.8 M params; world 2
+18:18:50 saved step 8500
+18:20:06 eval step 8500 loss 1.4525 | per source: audiocaps 2.445 clotho 2.629 clotho-aqa 0.444 common-voice 0.695 fsd50k 1.457 librispeech 0.083 nsynth 0.752 peoples-speech 0.568 ravdess 0.006 song-describer 3.332 vggsound 1.422 wavcaps 2.101
+===== 2026-12-16 18:20:15 mixed run restart: clotho=2,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,song-describer=0.3,clotho-aqa=1,nsynth=0.5,fsd50k=2,peoples-speech=1.5,vggsound=1.5,wavcaps=2 (plus our own sources, left out here) =====
+18:22:43 resumed from step 8500
+18:22:43 loaded in 133 s; projector 16.8 M params; world 2
+19:30:08 step 9000 loss 0.7714 lr 5.78e-04 gnorm 0.59 clips/s 1.93 (x2 cards) target tok/s 48 mem 26.5 GiB
+19:30:09 saved step 9000
+19:31:30 eval step 9000 loss 1.2154 | per source: audiocaps 2.537 clotho 2.547 clotho-aqa 0.635 common-voice 0.600 fsd50k 1.525 librispeech 0.090 nsynth 0.617 peoples-speech 0.631 ravdess 0.034 song-describer 3.655 vggsound 1.542 wavcaps 1.852
+20:37:51 saved step 9500
+20:39:09 eval step 9500 loss 1.3035 | per source: audiocaps 2.462 clotho 2.645 clotho-aqa 0.513 common-voice 0.640 fsd50k 1.222 librispeech 0.105 nsynth 0.289 peoples-speech 0.609 ravdess 0.029 song-describer 4.829 vggsound 1.719 wavcaps 2.267
+21:47:38 step 10000 loss 0.8480 lr 5.00e-04 gnorm 1.18 clips/s 2.06 (x2 cards) target tok/s 44 mem 26.6 GiB
+21:47:39 saved step 10000
+21:49:04 eval step 10000 loss 1.1593 | per source: audiocaps 2.243 clotho 3.023 clotho-aqa 0.582 common-voice 0.623 fsd50k 1.224 librispeech 0.039 nsynth 0.688 peoples-speech 0.457 ravdess 0.212 song-describer 4.172 vggsound 0.972 wavcaps 2.136
+===== 2026-12-16 21:52:54 mixed run restart: clotho=1,audiocaps=3,librispeech=2,common-voice=2,ravdess=0.5,clotho-aqa=1,nsynth=0.5,fsd50k=2,peoples-speech=1.5,vggsound=1.5,wavcaps=2 (plus our own sources, left out here) =====
+21:55:22 resumed from step 10000
+21:55:22 loaded in 124 s; projector 16.8 M params; world 2
+23:02:11 saved step 10500
+============================================================
+============================================================
+23:05:51 resumed from step 10500
+23:05:51 loaded in 136 s; projector 16.8 M params; world 2
+00:12:07 step 11000 loss 0.4257 lr 4.22e-04 gnorm 0.35 clips/s 2.08 (x2 cards) target tok/s 58 mem 26.5 GiB
+00:12:08 saved step 11000
+00:13:26 eval step 11000 loss 1.0737 | per source: audiocaps 2.511 clotho 2.719 clotho-aqa 0.403 common-voice 0.626 fsd50k 1.315 librispeech 0.087 nsynth 1.144 peoples-speech 0.616 ravdess 0.001 vggsound 1.188 wavcaps 1.643
+01:21:07 saved step 11500
+01:22:24 eval step 11500 loss 1.2185 | per source: audiocaps 2.527 clotho 2.705 clotho-aqa 0.451 common-voice 0.584 fsd50k 1.321 librispeech 0.072 nsynth 0.569 peoples-speech 0.658 ravdess 0.005 vggsound 1.630 wavcaps 2.377
+02:31:07 step 12000 loss 0.6792 lr 3.45e-04 gnorm 0.87 clips/s 2.05 (x2 cards) target tok/s 53 mem 26.5 GiB
+02:31:09 saved step 12000
+02:32:29 eval step 12000 loss 1.0943 | per source: audiocaps 2.151 clotho 2.684 clotho-aqa 0.770 common-voice 0.549 fsd50k 1.269 librispeech 0.117 nsynth 0.331 peoples-speech 0.580 ravdess 0.101 vggsound 2.005 wavcaps 2.339
+03:41:40 saved step 12500
+03:43:02 eval step 12500 loss 1.1155 | per source: audiocaps 2.435 clotho 2.599 clotho-aqa 0.662 common-voice 0.622 fsd50k 1.028 librispeech 0.194 nsynth 0.167 peoples-speech 0.337 ravdess 0.097 vggsound 1.904 wavcaps 2.251
+04:53:15 step 13000 loss 0.5787 lr 2.73e-04 gnorm 0.32 clips/s 2.06 (x2 cards) target tok/s 61 mem 26.5 GiB
+04:53:17 saved step 13000
+04:54:37 eval step 13000 loss 1.0744 | per source: audiocaps 2.163 clotho 3.074 clotho-aqa 0.587 common-voice 0.965 fsd50k 1.630 librispeech 0.134 nsynth 0.386 peoples-speech 0.154 ravdess 0.066 vggsound 1.306 wavcaps 1.962
+06:05:32 saved step 13500
+06:06:54 eval step 13500 loss 1.2005 | per source: audiocaps 2.258 clotho 2.783 clotho-aqa 0.679 common-voice 0.481 fsd50k 1.115 librispeech 0.163 nsynth 0.055 peoples-speech 0.439 ravdess 0.138 vggsound 0.905 wavcaps 2.106
+07:20:22 step 14000 loss 0.6499 lr 2.06e-04 gnorm 0.47 clips/s 1.87 (x2 cards) target tok/s 47 mem 26.6 GiB
+07:20:23 saved step 14000
+07:21:54 eval step 14000 loss 1.1892 | per source: audiocaps 2.281 clotho 3.148 clotho-aqa 0.577 common-voice 0.485 fsd50k 1.168 librispeech 0.148 nsynth 0.496 peoples-speech 0.437 ravdess 0.174 vggsound 1.605 wavcaps 2.148
+08:36:11 saved step 14500
+08:37:45 eval step 14500 loss 0.9213 | per source: audiocaps 2.333 clotho 3.251 clotho-aqa 0.096 common-voice 0.294 fsd50k 1.103 librispeech 0.072 nsynth 0.656 peoples-speech 0.348 ravdess 0.279 vggsound 1.830 wavcaps 2.091
+09:51:59 step 15000 loss 0.6855 lr 1.46e-04 gnorm 0.72 clips/s 1.96 (x2 cards) target tok/s 52 mem 26.6 GiB
+09:52:00 saved step 15000
+09:53:27 eval step 15000 loss 1.0687 | per source: audiocaps 2.276 clotho 3.480 clotho-aqa 0.642 common-voice 0.517 fsd50k 1.191 librispeech 0.159 nsynth 0.291 peoples-speech 0.432 ravdess 0.334 vggsound 1.351 wavcaps 2.240
+11:07:37 saved step 15500
+11:09:11 eval step 15500 loss 0.8305 | per source: audiocaps 2.368 clotho 2.584 clotho-aqa 0.134 common-voice 0.672 fsd50k 1.356 librispeech 0.072 nsynth 0.348 peoples-speech 0.542 ravdess 0.547 vggsound 1.160 wavcaps 1.983
+12:24:35 step 16000 loss 0.5329 lr 9.55e-05 gnorm 0.39 clips/s 1.79 (x2 cards) target tok/s 47 mem 26.6 GiB
+12:24:36 saved step 16000
+12:26:07 eval step 16000 loss 0.8984 | per source: audiocaps 1.693 clotho 2.861 clotho-aqa 0.885 common-voice 0.703 fsd50k 1.229 librispeech 0.084 nsynth 0.274 peoples-speech 0.280 ravdess 0.359 vggsound 1.356 wavcaps 1.837
+13:42:25 saved step 16500
+13:44:07 eval step 16500 loss 0.9223 | per source: audiocaps 2.015 clotho 2.815 clotho-aqa 0.155 common-voice 0.497 fsd50k 1.338 librispeech 0.092 nsynth 0.164 peoples-speech 0.673 ravdess 0.321 vggsound 1.007 wavcaps 1.934
+15:03:04 step 17000 loss 0.4998 lr 5.45e-05 gnorm 0.23 clips/s 1.82 (x2 cards) target tok/s 49 mem 26.6 GiB
+15:03:05 saved step 17000
+15:04:44 eval step 17000 loss 1.0080 | per source: audiocaps 2.120 clotho 2.681 clotho-aqa 0.605 common-voice 0.892 fsd50k 1.729 librispeech 0.111 peoples-speech 0.361 ravdess 0.413 vggsound 1.532 wavcaps 2.575
+16:23:41 saved step 17500
+16:25:21 eval step 17500 loss 1.2181 | per source: audiocaps 2.226 clotho 2.311 clotho-aqa 0.575 common-voice 0.593 fsd50k 1.122 librispeech 0.128 nsynth 0.189 peoples-speech 0.680 ravdess 0.307 vggsound 1.597 wavcaps 2.227
+17:46:04 step 18000 loss 0.6344 lr 2.45e-05 gnorm 0.27 clips/s 1.64 (x2 cards) target tok/s 50 mem 26.6 GiB
+17:46:06 saved step 18000
+17:47:44 eval step 18000 loss 1.0742 | per source: audiocaps 2.312 clotho 2.488 clotho-aqa 0.272 common-voice 0.532 fsd50k 1.390 librispeech 0.074 nsynth 0.067 peoples-speech 0.575 ravdess 0.436 vggsound 1.948 wavcaps 2.119
+19:09:25 saved step 18500
+19:10:54 eval step 18500 loss 0.9797 | per source: audiocaps 2.201 clotho 2.829 clotho-aqa 0.497 common-voice 0.740 fsd50k 1.257 librispeech 0.167 nsynth 0.180 peoples-speech 0.456 ravdess 0.299 vggsound 1.439 wavcaps 2.088
+20:26:45 step 19000 loss 0.6362 lr 6.16e-06 gnorm 0.19 clips/s 1.89 (x2 cards) target tok/s 52 mem 26.6 GiB
+20:26:47 saved step 19000
+20:28:17 eval step 19000 loss 1.0836 | per source: audiocaps 2.230 clotho 1.861 clotho-aqa 0.523 common-voice 0.697 fsd50k 1.048 librispeech 0.098 nsynth 0.398 peoples-speech 0.719 ravdess 0.251 vggsound 1.143 wavcaps 2.005
+21:43:43 saved step 19500
+21:45:15 eval step 19500 loss 0.9592 | per source: audiocaps 2.137 clotho 2.097 clotho-aqa 0.414 common-voice 0.387 fsd50k 1.015 librispeech 0.097 nsynth 0.093 peoples-speech 0.986 ravdess 0.089 vggsound 1.347 wavcaps 2.391
+23:00:54 step 20000 loss 0.6376 lr 0.00e+00 gnorm 0.40 clips/s 1.85 (x2 cards) target tok/s 54 mem 26.6 GiB
+23:00:56 saved step 20000
+23:02:33 eval step 20000 loss 0.8941 | per source: audiocaps 2.003 clotho 2.674 clotho-aqa 0.390 common-voice 0.754 fsd50k 1.074 librispeech 0.101 nsynth 0.243 peoples-speech 0.516 ravdess 0.040 vggsound 0.863 wavcaps 2.213

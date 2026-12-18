@@ -1,0 +1,37 @@
+[
+ {
+  "file": "clotho-0.flac",
+  "task": "caption",
+  "reference": "Water is running loudly and then it trails off. The running water slightly roars and trickles down an uneven surface. A steady stream of water bubbles softly and gently. The sound could either be heavy rain or the thunder of jets. Water flowing through nature at a steady pace continues throughout this clip"
+ },
+ {
+  "file": "clotho-1.flac",
+  "task": "caption",
+  "reference": "A person is walking through leaves and occasionally stepping on a small branch or a stick. A person is occasionally stepping on a small branch or a stick while walking through the leaves. Shuffling of leaves, and someone walking and crunching noises Footsteps on ice and snow, while frozen vegetation is breaking underfoot. Footsteps on ice and snow, frozen vegetation breaking underfoot."
+ },
+ {
+  "file": "clotho-2.flac",
+  "task": "caption",
+  "reference": "The rake is pulled through a pile of leaves, twigs and gravel. Items being shaken inside of then poured out. Items shaken inside pan of then poured out. The objects crackle as they sweep and rub together. Shaking, tapping a piece of wood, sawing repeatedly,"
+ },
+ {
+  "file": "audiocaps-0.flac",
+  "task": "caption",
+  "reference": "Constant rattling noise and sharp vibrations"
+ },
+ {
+  "file": "audiocaps-1.flac",
+  "task": "caption",
+  "reference": "A rocket flies by followed by a loud explosion and fire crackling as a truck engine runs idle"
+ },
+ {
+  "file": "librispeech-0.flac",
+  "task": "transcribe_plain",
+  "reference": "the english forwarded to the french baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess the french in return invited the english to a supper which was to be given the next day"
+ },
+ {
+  "file": "ravdess-0.flac",
+  "task": "voice",
+  "reference": "A man says \"Kids are talking by the door.\" The voice sounds very calm."
+ }
+]

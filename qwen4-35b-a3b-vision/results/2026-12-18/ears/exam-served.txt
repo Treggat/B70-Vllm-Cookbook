@@ -1,0 +1,59 @@
+# bench/ears_exam.py against the served seat (vLLM main, one B70, image+audio on), 2026-12-18 16:03. Two passes;
+# the second is warm. (answer time, prompt tokens / output tokens). Public clips shown; our own clips removed.
+
+## pass 1
+
+== audiocaps-0.flac (1.0 s, 159 prompt / 14 out tokens)
+A sewing machine is running and people are talking in the background.
+
+== audiocaps-1.flac (0.5 s, 125 prompt / 10 out tokens)
+A car is driving on a wet road.
+
+== clotho-0.flac (0.4 s, 228 prompt / 12 out tokens)
+Water is flowing down a stream with a constant rate.
+
+== clotho-1.flac (0.6 s, 337 prompt / 15 out tokens)
+A person is walking through brush and leaves that crunch under their feet.
+
+== clotho-2.flac (0.6 s, 262 prompt / 14 out tokens)
+A person is shuffling pieces of paper around in a room.
+
+== librispeech-0.flac (1.0 s, 214 prompt / 47 out tokens)
+The English floated to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper, which was to be given the next day.
+
+== ravdess-0.flac (0.4 s, 81 prompt / 17 out tokens)
+A man says "Kids are talking by the door." The voice sounds calm.
+
+== text only (0.2 s, 34 prompt / 8 out tokens)
+The capital of France is Paris.
+
+== two clips (0.8 s, 276 prompt / 54 out tokens)
+Kids are talking by the door. The English floated to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper, which was to be given the next day.
+
+## pass 2 (warm)
+== audiocaps-0.flac (0.3 s, 159 prompt / 6 out tokens)
+A sewing machine is running
+
+== audiocaps-1.flac (0.2 s, 125 prompt / 10 out tokens)
+A car is driving on a wet road.
+
+== clotho-0.flac (0.3 s, 228 prompt / 13 out tokens)
+Water flowing down a stream with a constant rate of flow.
+
+== clotho-1.flac (0.3 s, 337 prompt / 14 out tokens)
+A person is walking through a pile of leaves and twigs.
+
+== clotho-2.flac (0.3 s, 262 prompt / 14 out tokens)
+A person is shuffling pieces of paper around in a room.
+
+== librispeech-0.flac (0.7 s, 214 prompt / 47 out tokens)
+The English floated to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper, which was to be given the next day.
+
+== ravdess-0.flac (0.3 s, 81 prompt / 17 out tokens)
+A man says "Kids are talking by the door." The voice sounds calm.
+
+== text only (0.2 s, 34 prompt / 8 out tokens)
+The capital of France is Paris.
+
+== two clips (0.8 s, 276 prompt / 54 out tokens)
+Kids are talking by the door. The English floated to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper, which was to be given the next day.

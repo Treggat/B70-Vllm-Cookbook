@@ -1,0 +1,25 @@
+# ears/listen.py on the held-out exam clips (public ones shown; our two own clips removed). (clip length, answer time)
+loaded dense tensors in 58 s; stored int4 zero values [7]
+PLE: 128 fp8 shards x 1250028 rows x 128, scale 0.00512695, read from disk
+loaded in 1357 s; checkpoint <work>/ckpt-clotho-check/best-step500.pt (step 500); 9 file(s)
+
+== audiocaps-0.flac (10.0 s, 77.0 s)
+A motor is running and a person is talking. A motor is running and someone is talking. A motor is running while someone is talking. A motor is running while someone talks. A person is talking while a motor is running.
+
+== audiocaps-1.flac (7.4 s, 28.6 s)
+A car drives by and then a car drives by in the opposite direction. A car is driving by and then another car is driving by in the opposite direction. A car is driving by, then another car is driving by in the opposite direction. A car is driving by, then another car is driving by in the opposite direction. A car is driving by, then another car is driving by in the opposite direction.
+
+== clotho-0.flac (15.3 s, 27.8 s)
+A large volume of water is flowing in a river. A large volume of water is flowing in the river. A river is flowing with a large volume of water. A river is flowing with a large volume of water and a small amount of water is splashing. A river is flowing with a large volume of water and a small amount of water is splashing into the river.
+
+== clotho-1.flac (23.7 s, 20.3 s)
+A person is walking through leaves and twigs. A person is walking through leaves, twigs and other debris. A person walks through leaves and twigs. Someone is walking through leaves and twigs. Someone is walking through leaves, twigs and other debris.
+
+== clotho-2.flac (17.9 s, 18.6 s)
+A person is using a pair of scissors to cut paper. A person uses a pair of scissors to cut paper. Someone is cutting a piece of paper with scissors Someone is cutting up a piece of paper with scissors. Someone is using a pair of scissors to cut paper.
+
+== librispeech-0.flac (14.2 s, 24.8 s)
+A man is speaking, and then he clears his throat. A man is talking and then clears his throat. A man is talking and then clears his throat while static is present. A man is talking, then clears his throat, then talks again. A man is talking, then clears his throat, then talks again with static.
+
+== ravdess-0.flac (4.0 s, 21.0 s)
+A man is speaking, then pauses, then speaks again. A man is talking and pauses before talking again. A man is talking and then pauses and talks again. A man is talking and then pauses and talks again. A man is talking and pauses before talking again.

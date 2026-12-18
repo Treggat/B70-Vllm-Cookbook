@@ -1,0 +1,12 @@
+# ears/gate_backward.py, one B70, 40 layers, train mode + checkpointing + routing replay, 2026-12-15.
+loaded dense tensors in 35 s; stored int4 zero values [7]
+PLE: 128 fp8 shards x 1250028 rows x 128, scale 0.00512695, read from disk
+ref next-token top-5: [(' Paris', -0.811), (' known', -2.436), (' ______', -3.061), (' __', -3.249), (' a', -3.436)]
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  ok = math.isfinite(float(loss)) and math.isfinite(gn) and gn > 0
+seq 649 tokens (375 audio), layers 40
+loss 12.7529 (random tail, ~ln(vocab)=12.42 expected order)
+projector grad norm 1.4496e+01
+forward 18.9 s, backward 29.5 s
+peak card memory 22.14 GiB
+GATE PASS

@@ -59,6 +59,14 @@ With a 4,000-token cap, omni and deeptree were cut off on 138 of 150 graded answ
 finished and scored 40 and 41 of 50 against 44 with no mode ([RESULTS.md](RESULTS.md#turbo-brilliance-modes)).
 Give these modes room, or do not use them where answers are capped.
 
+## Audio input
+
+### A fine-tune moves the space the projector was trained into
+
+The audio projector was trained against Qwen 4's embeddings. Under Heavy Deckard, speech still transcribes, but
+the speaker's emotion phrase is dropped and a synth loop that Qwen 4 describes with tempo and key becomes "A flute
+is playing a melody." A short extra pass with `--model` pointing at this folder would fix it; we have not run it.
+
 ## Measuring
 
 ### The bake-off speed script's 16-stream line

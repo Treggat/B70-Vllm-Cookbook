@@ -4,8 +4,9 @@
 
 **DavidAU's Heavy Deckard** fine-tune of Qwen4-35B-A3B, an abliterated (uncensored) model, served the same way as
 the [Qwen4-35B-A3B vision recipe](../qwen4-35b-a3b-vision/README.md) on **one Arc Pro B70 (32 GB)**: image input,
-4 streams, an 850k per-request limit, MTP with 4 draft tokens, KV offload to an SSD. Only the weights differ, plus
-a small request filter that makes DavidAU's "Turbo Brilliance" modes work in vLLM.
+audio input through the vision recipe's trained adapter, 4 streams, an 850k per-request limit, MTP with 4 draft
+tokens, KV offload to an SSD. Only the weights differ, plus a small request filter that makes DavidAU's "Turbo
+Brilliance" modes work in vLLM.
 
 This is a third config of the same base model. It uses the vision recipe's engine build, its three patches and
 its draft head unchanged; this page links to them instead of repeating them.
@@ -25,6 +26,10 @@ What is in it:
   without DavidAU's text: you extract the modes from his template yourself.
 - **A bake-off against Qwen 4:** graded questions, loops, honesty, refusals, one roleplay scene, one real coding
   job, speed, and what the reasoning modes cost.
+- **The same ears.** The audio projector trained on Qwen 4 ([EARS.md](../qwen4-35b-a3b-vision/docs/EARS.md)) is
+  served under this model unchanged: speech transfers, part of the learned caption style does not
+  ([why](../qwen4-35b-a3b-vision/docs/EARS.md#the-same-ears-on-heavy-deckard)). Its KV pool is larger, so the 850k
+  limit stays.
 
 ## Results
 
@@ -110,7 +115,7 @@ it adds. [docs/PITFALLS.md](docs/PITFALLS.md) has what broke.
 
 | path | what |
 |---|---|
-| `serve/qwen4-deckard.extra.example` | the flags we run: the vision recipe's flags plus `--middleware tb_filter.TurboBrilliance` (copy to `qwen4-deckard.extra`) |
+| `serve/qwen4-deckard.extra.example` | the flags we run: the vision recipe's flags plus `--middleware tb_filter.TurboBrilliance`, with its audio input (copy to `qwen4-deckard.extra`) |
 | `serve/tb_filter.py` | the Turbo Brilliance request filter, an ASGI middleware for vLLM's `--middleware` option |
 | `serve/modes/rp-sfw.md` | an example custom mode (ours): a safe-for-work roleplay narrator, with the optional header |
 | `scripts/extract_modes.py` | renders DavidAU's chat template once per mode and writes the mode texts to `modes.json` for the filter |

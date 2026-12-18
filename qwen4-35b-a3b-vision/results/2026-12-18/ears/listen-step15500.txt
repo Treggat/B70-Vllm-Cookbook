@@ -1,0 +1,25 @@
+# ears/listen.py on the held-out exam clips (public ones shown; our two own clips removed). (clip length, answer time)
+loaded dense tensors in 54 s; stored int4 zero values [7]
+PLE: 128 fp8 shards x 1250028 rows x 128, scale 0.00512695, read from disk
+loaded in 133 s; checkpoint <work>/ckpt-keep/ckpt-0015500.pt (step 15500); 9 file(s)
+
+== audiocaps-0.flac (10.0 s, 12.9 s)
+A sewing machine is running.
+
+== audiocaps-1.flac (7.4 s, 4.3 s)
+A car is driving on a wet road.
+
+== clotho-0.flac (15.3 s, 5.0 s)
+Water is flowing down a stream with a constant trickle.
+
+== clotho-1.flac (23.7 s, 4.8 s)
+A person is walking through a pile of leaves.
+
+== clotho-2.flac (17.9 s, 5.0 s)
+A person is shuffling through different types of paper.
+
+== librispeech-0.flac (14.2 s, 16.0 s)
+The English floated to the French baskets of flowers of which they had made a plentiful provision to greet the arrival of the young princess. The French in return invited the English to a supper, which was to be given the next day.
+
+== ravdess-0.flac (4.0 s, 6.6 s)
+A man says "Kids are talking by the door." The voice sounds neutral.

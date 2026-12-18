@@ -1,6 +1,6 @@
 #!/bin/sh
-# Serve Qwen4-35B-A3B WITH image input on one Arc Pro B70: 4 streams, one request up to 850k tokens, optional KV
-# offload to a drive (docs/RECIPE.md). Derived from the archived 10-stream recipe's serve-qwen4.sh; the differences are no
+# Serve Qwen4-35B-A3B WITH image input on one Arc Pro B70: 4 streams, one request up to 850k tokens (700k with audio
+# input, docs/EARS.md), optional KV offload to a drive (docs/RECIPE.md). Derived from the archived 10-stream recipe's serve-qwen4.sh; the differences are no
 # --language-model-only, 4 streams, the draft vocabulary trim, and the offload helpers.
 # Usage: VENV=/opt/b70/vllm-qwen4 MODEL=/models/Qwen4-35B-A3B-W4A16-G128-FP8PLE sh serve-qwen4-vision.sh <port>
 #
@@ -16,6 +16,8 @@
 #   KV_DIR       folder of the KV offload file tier (default /kvcache). When it exists, the launcher caps it at
 #                KV_CAP_GIB (default 24) with ../scripts/kv-janitor.sh and frees the offload RAM tier on exit.
 #   EXTRA_FILE   default ./qwen4-vision.extra (copy qwen4-vision.extra.example)
+#   EARS_ADAPTER audio input (docs/EARS.md): the adapter folder from build_adapter.py. When set, the plug-in in this
+#                folder (vllm_qwen4_ears/) goes on PYTHONPATH and the flags file must select it (qwen4-ears.extra.example).
 #
 # Measured 2026-12-12 with qwen4-vision.extra.example (docs/RESULTS.md): 92-124 tok/s on one stream in real
 # agent sessions, KV pool 936,175 tokens, a 736k context restored from an SSD in 18 s.
@@ -29,6 +31,11 @@ EXTRA_FILE=${EXTRA_FILE:-$HERE/qwen4-vision.extra}
 KV_DIR=${KV_DIR:-/kvcache}
 unset PYTHONPATH VIRTUAL_ENV
 export PYTHONDONTWRITEBYTECODE=1 PYTHONFAULTHANDLER=1
+if [ -n "$EARS_ADAPTER" ]; then
+  [ -f "$EARS_ADAPTER/model.safetensors" ] || { echo "EARS_ADAPTER=$EARS_ADAPTER has no model.safetensors (serve/build_adapter.py)" >&2; exit 1; }
+  # vLLM inspects the model class in a subprocess: the plug-in must be on PYTHONPATH, sys.path alone is not enough
+  export PYTHONPATH="$HERE" QWEN4_EARS_ADAPTER="$EARS_ADAPTER"
+fi
 export PATH="$V/venv/bin:$PATH"
 export LD_LIBRARY_PATH="$V/venv/lib:$LD_LIBRARY_PATH"
 export VLLM_TARGET_DEVICE=xpu ZE_FLAT_DEVICE_HIERARCHY=COMPOSITE PYTORCH_ALLOC_CONF=expandable_segments:True
