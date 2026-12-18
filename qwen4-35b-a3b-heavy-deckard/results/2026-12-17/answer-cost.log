@@ -1,0 +1,36 @@
+results/2026-12-14/qwen4/grade16-mode-none.jsonl: 44 of 50 right
+  per right answer: 6.7 s, 564 tokens
+  total: 296 request seconds, 24,834 tokens
+  right:  44 items,     196 s (66% of the time)
+  wrong:   6 items,     100 s (34% of the time)
+  blank:   0 items,       0 s (0% of the time)
+results/2026-12-13/modes/grade16-mode-none.jsonl: 44 of 50 right
+  per right answer: 9.2 s, 768 tokens
+  total: 404 request seconds, 33,797 tokens
+  right:  44 items,     340 s (84% of the time)
+  wrong:   6 items,      64 s (16% of the time)
+  blank:   0 items,       0 s (0% of the time)
+results/2026-12-13/modes/grade16-mode-logic.jsonl: 45 of 50 right
+  per right answer: 17.2 s, 1,691 tokens
+  total: 775 request seconds, 76,110 tokens
+  right:  45 items,     594 s (77% of the time)
+  wrong:   4 items,      60 s (8% of the time)
+  blank:   1 items,     121 s (16% of the time)
+results/2026-12-13/modes/grade16-mode-deeptree.jsonl: 41 of 50 right
+  per right answer: 85.2 s, 8,208 tokens
+  total: 3,494 request seconds, 336,543 tokens
+  right:  41 items,   2,547 s (73% of the time)
+  wrong:   5 items,     393 s (11% of the time)
+  blank:   4 items,     554 s (16% of the time)
+results/2026-12-13/modes/grade16-mode-omni.jsonl: 40 of 50 right
+  per right answer: 102.8 s, 8,209 tokens
+  total: 4,112 request seconds, 328,377 tokens
+  right:  40 items,   3,192 s (78% of the time)
+  wrong:   7 items,     482 s (12% of the time)
+  blank:   3 items,     438 s (11% of the time)
+results/2026-12-13/bakeoff/grade.jsonl: 593 of 700 right
+  per right answer: 7.3 s, 648 tokens
+  total: 4,324 request seconds, 384,359 tokens
+  right: 593 items,   2,778 s (64% of the time)
+  wrong:  86 items,     690 s (16% of the time)
+  blank:  21 items,     856 s (20% of the time)

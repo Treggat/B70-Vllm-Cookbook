@@ -116,9 +116,11 @@ it adds. [docs/PITFALLS.md](docs/PITFALLS.md) has what broke.
 | `scripts/extract_modes.py` | renders DavidAU's chat template once per mode and writes the mode texts to `modes.json` for the filter |
 | `scripts/test_tb_filter.py` | offline tests for the filter, with placeholder mode texts |
 | `bench/coding-job.md` | the coding job given to both models through an agent harness |
+| `bench/answer_cost.py` | time and tokens per right answer, and the time lost to blanks, from a graded result file |
 | `docs/RECIPE.md`, `docs/RESULTS.md`, `docs/PITFALLS.md` | setup and flags; every measurement; what broke |
 | `results/2026-12-13/` | Heavy Deckard: `speed/`, `bakeoff/` (graded, loops, honesty), `modes/`, `needle/`, `refusal/`, `roleplay/` (generated text removed) |
 | `results/2026-12-14/` | `qwen4/` (the Qwen 4 comparison runs and the strict re-judge of its honesty sets), `coding-job.md` |
+| `results/2026-12-17/` | `answer-cost.log`: the output of `bench/answer_cost.py` on the graded files above |
 
 ## Credits
 
