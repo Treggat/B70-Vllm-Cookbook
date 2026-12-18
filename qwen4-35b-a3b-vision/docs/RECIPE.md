@@ -165,6 +165,14 @@ What the example flags set, and why:
 | `--limit-mm-per-prompt {"image":16,"video":4}` | image input is tested; video is enabled and not tested |
 | `--kv-offloading-size 7` + `--kv-transfer-config ...` | KV offload, next section |
 
+## Audio input (optional)
+
+The seat we run also hears: a frozen Qwen3-Omni audio encoder and a projector we trained, served by a plug-in in
+`serve/vllm_qwen4_ears/` with the flags in `serve/qwen4-ears.extra.example` (the table above plus the plug-in
+class, 16 audio clips per prompt and a 700k limit, because the encoder costs about 200k tokens of KV pool). Start
+the launcher with `EARS_ADAPTER=<adapter folder>`. [EARS.md](EARS.md) has the training, the data and the serving
+steps; the adapter weights are not published.
+
 ## KV offload to a drive (optional)
 
 Without it, a context pushed off the card is recomputed the next time it is used: 212 s for 736k tokens. The

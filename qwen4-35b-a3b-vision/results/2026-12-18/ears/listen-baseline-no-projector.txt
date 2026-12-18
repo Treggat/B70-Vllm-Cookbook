@@ -1,0 +1,41 @@
+# ears/listen.py on the held-out exam clips (public ones shown; our two own clips removed). (clip length, answer time)
+loaded dense tensors in 58 s; stored int4 zero values [7]
+PLE: 128 fp8 shards x 1250028 rows x 128, scale 0.00512695, read from disk
+loaded in 1357 s; checkpoint none (step None); 9 file(s)
+
+== audiocaps-0.flac (10.0 s, 77.5 s)
+I'm not able to perceive or analyze audio. I can only process and respond to text-based input. If you have a question about audio content, you could describe it in writing and I'd be happy to help discuss or analyze the description.
+
+== audiocaps-1.flac (7.4 s, 27.3 s)
+I'm not able to perceive or analyze audio content. I'm a text-based AI, so I can't listen to, process, or describe sounds, music, speech, or any other audio.
+
+If you have a question about audio, I might be able to help if you can describe it to me in text form, or if you have a transcript of spoken content.
+
+== clotho-0.flac (15.3 s, 18.2 s)
+I'm not able to perceive or analyze audio. I can only process and respond to text-based input. If you have a question about audio content, you could describe it in writing or share a transcript, and I'd be happy to help discuss or analyze it that way.
+
+== clotho-1.flac (23.7 s, 19.4 s)
+I'm not sure what audio you're referring to. It seems like your message may have been garbled or corrupted, with a long string of repeated characters. Could you please rephrase your question or provide more details about what you'd like me to describe?
+
+== clotho-2.flac (17.9 s, 37.4 s)
+I'm not able to perceive or describe audio. I don't have the ability to listen to, process, or analyze sound files or audio content. I can only read and respond to text.
+
+If you have a question about audio, you might try:
+- Describing what you heard in text form
+- Asking about audio-related topics (like how sound works, audio equipment, etc.)
+- Using a service specifically designed for audio analysis
+
+Is there something specific about audio I might be able to help you with in a different way?
+
+== librispeech-0.flac (14.2 s, 25.4 s)
+I'm not able to perceive or describe audio. I'm a text-based AI — I can't hear sounds, music, speech, or any other audio content. If you have a question about audio, I'd be happy to help if you can describe it in text or provide more context about what you're looking for.
+
+== ravdess-0.flac (4.0 s, 36.8 s)
+I'm not sure what audio you're referring to. Your message appears to be a long string of repeated characters (like "W" and "M" letters) rather than a description of audio content or a link to an audio file. 
+
+Could you please clarify what audio you'd like me to describe? You could:
+- Share a link to an audio file
+- Describe the audio content you're experiencing
+- Provide more context about what you're asking about
+
+I'm happy to help once I understand what audio you're referring to.

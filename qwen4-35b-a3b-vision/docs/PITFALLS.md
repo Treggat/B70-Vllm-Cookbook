@@ -35,6 +35,30 @@ same band as nvfp4.
 Our honesty sets call a second local model as the judge. With the judge and the candidate behind one model swapper
 on one card, every judged item reloaded the card. Store the judge prompts during the run and judge them afterwards.
 
+## Audio input
+
+[EARS.md](EARS.md#what-broke) has the training-side list. On the serving side:
+
+### `--language-model-only` and audio do not mix
+
+It raises on any multimodal embedding. The vision seat never set it; a text-plus-audio seat must not either. Set
+`"image": 0, "video": 0` in `--limit-mm-per-prompt` instead, which skips the vision tower.
+
+### The plug-in must be on `PYTHONPATH`
+
+vLLM resolves the class named in `--model-class-overrides` in a subprocess, so adding `serve/` to `sys.path` in
+the launcher process does nothing. The launcher exports `PYTHONPATH` when `EARS_ADAPTER` is set.
+
+### The encoder costs about 200k tokens of pool
+
+With the audio tower loaded, the KV pool is 734,520 tokens instead of 936,175, and the 850k per-request limit no
+longer fits: the engine refuses to start. The ears flags file sets 700k.
+
+### Rotary positions for audio
+
+Qwen3-VL's position code raised "Unsupported modality: audio" at the first audio request. The plug-in gives audio
+tokens plain text positions, as in training, and passes only image and video features on.
+
 ## KV offload to a drive
 
 ### Disk-only offload needs an NVIDIA library

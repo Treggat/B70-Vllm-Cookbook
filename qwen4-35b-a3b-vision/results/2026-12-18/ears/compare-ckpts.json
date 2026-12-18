@@ -1,0 +1,131 @@
+{
+ "_note": "compare_ckpts.py, 150 batches x 2 cards, fixed-seed eval stream, 2026-12-17 23:35. macro_all_sources and token_weighted_all_sources are over all 17 sources; per_source lists the 11 public ones and macro_public_sources is their mean.",
+ "final": {
+  "step": 20000,
+  "macro_all_sources": 1.0239,
+  "token_weighted_all_sources": 0.7875,
+  "macro_public_sources": 1.0815,
+  "per_source": {
+   "audiocaps": 2.2797,
+   "clotho": 2.7847,
+   "clotho-aqa": 0.5019,
+   "common-voice": 0.5677,
+   "fsd50k": 1.0919,
+   "librispeech": 0.0984,
+   "nsynth": 0.3167,
+   "peoples-speech": 0.4379,
+   "ravdess": 0.1924,
+   "vggsound": 1.4234,
+   "wavcaps": 2.202
+  },
+  "eval_tokens": {
+   "audiocaps": 1990,
+   "clotho": 2215,
+   "clotho-aqa": 522,
+   "common-voice": 1824,
+   "fsd50k": 1518,
+   "librispeech": 3740,
+   "nsynth": 2866,
+   "peoples-speech": 2660,
+   "ravdess": 2751,
+   "vggsound": 848,
+   "wavcaps": 2178
+  }
+ },
+ "best15500": {
+  "step": 15500,
+  "macro_all_sources": 1.0632,
+  "token_weighted_all_sources": 0.8242,
+  "macro_public_sources": 1.1079,
+  "per_source": {
+   "audiocaps": 2.3094,
+   "clotho": 2.7969,
+   "clotho-aqa": 0.5572,
+   "common-voice": 0.5824,
+   "fsd50k": 1.1188,
+   "librispeech": 0.1035,
+   "nsynth": 0.3326,
+   "peoples-speech": 0.4423,
+   "ravdess": 0.2808,
+   "vggsound": 1.4603,
+   "wavcaps": 2.2027
+  },
+  "eval_tokens": {
+   "audiocaps": 1990,
+   "clotho": 2215,
+   "clotho-aqa": 522,
+   "common-voice": 1824,
+   "fsd50k": 1518,
+   "librispeech": 3740,
+   "nsynth": 2866,
+   "peoples-speech": 2660,
+   "ravdess": 2751,
+   "vggsound": 848,
+   "wavcaps": 2178
+  }
+ },
+ "avg4": {
+  "step": 20000,
+  "macro_all_sources": 1.026,
+  "token_weighted_all_sources": 0.7894,
+  "macro_public_sources": 1.0824,
+  "per_source": {
+   "audiocaps": 2.2805,
+   "clotho": 2.7872,
+   "clotho-aqa": 0.4984,
+   "common-voice": 0.5702,
+   "fsd50k": 1.0942,
+   "librispeech": 0.0977,
+   "nsynth": 0.3183,
+   "peoples-speech": 0.4382,
+   "ravdess": 0.1987,
+   "vggsound": 1.4198,
+   "wavcaps": 2.203
+  },
+  "eval_tokens": {
+   "audiocaps": 1990,
+   "clotho": 2215,
+   "clotho-aqa": 522,
+   "common-voice": 1824,
+   "fsd50k": 1518,
+   "librispeech": 3740,
+   "nsynth": 2866,
+   "peoples-speech": 2660,
+   "ravdess": 2751,
+   "vggsound": 848,
+   "wavcaps": 2178
+  }
+ },
+ "avg8": {
+  "step": 20000,
+  "macro_all_sources": 1.0328,
+  "token_weighted_all_sources": 0.7956,
+  "macro_public_sources": 1.0846,
+  "per_source": {
+   "audiocaps": 2.2847,
+   "clotho": 2.7931,
+   "clotho-aqa": 0.5001,
+   "common-voice": 0.5686,
+   "fsd50k": 1.1009,
+   "librispeech": 0.0982,
+   "nsynth": 0.3162,
+   "peoples-speech": 0.4305,
+   "ravdess": 0.2035,
+   "vggsound": 1.435,
+   "wavcaps": 2.1993
+  },
+  "eval_tokens": {
+   "audiocaps": 1990,
+   "clotho": 2215,
+   "clotho-aqa": 522,
+   "common-voice": 1824,
+   "fsd50k": 1518,
+   "librispeech": 3740,
+   "nsynth": 2866,
+   "peoples-speech": 2660,
+   "ravdess": 2751,
+   "vggsound": 848,
+   "wavcaps": 2178
+  }
+ }
+}

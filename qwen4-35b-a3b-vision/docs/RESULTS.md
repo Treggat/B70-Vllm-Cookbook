@@ -127,6 +127,22 @@ of the slowdown at that size. A single 735,964-token cold read took 217 s both w
 A deleted file is a clean miss: with 5 of 51 files of a stored 63k context removed, the context was recomputed in
 16.4 s and all 8 needles were found (`results/2026-12-12/offload/janitor.out`).
 
+## Audio input
+
+2026-12-18, the served seat with the audio plug-in (vLLM main, one B70, image and audio input on, greedy, thinking
+off). Held-out clips from the training sets' eval splits; raw: `results/2026-12-18/ears/exam-served.txt`, with
+the offline before-and-after in `listen-*.txt` and the checkpoint comparison in `compare-ckpts.json`.
+
+| | first pass | warm |
+|---|---|---|
+| a 4-24 s clip, "Describe the audio." | 0.4-1.0 s, 81-337 prompt tokens | 0.2-0.7 s |
+| text-only question | 0.2 s | 0.2 s |
+| two clips, "transcribe each one" | 0.8 s, 276 prompt tokens | 0.8 s |
+
+Answers match the offline listen test nearly word for word: 5 of 7 public clips right, one AudioCaps clip
+miscaptioned, one word wrong in a 43-word LibriSpeech sentence. The tables, the training numbers and what the
+model still hears badly are in [EARS.md](EARS.md#results).
+
 ## Bake-off
 
 The same sets we run on every model, on two builds of this model. The vision build is this recipe. The text build

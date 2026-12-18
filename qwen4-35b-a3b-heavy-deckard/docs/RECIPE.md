@@ -134,13 +134,15 @@ Its tests use placeholder texts, so they run without DavidAU's template. From th
 | | [vision recipe](../../qwen4-35b-a3b-vision/README.md) | this recipe |
 |---|---|---|
 | weights | chwar102145's int4 AutoRound, Qwen4-35B-A3B | grandfso's int4 AutoRound of DavidAU's Heavy Deckard, wasifb's layout |
-| flags | `serve/qwen4-vision.extra.example` | `serve/qwen4-deckard.extra.example`: the same flags plus `--middleware tb_filter.TurboBrilliance` |
+| flags | `serve/qwen4-ears.extra.example` | `serve/qwen4-deckard.extra.example`: the same flags plus `--middleware tb_filter.TurboBrilliance`, at the 850k limit |
+| audio input | the trained adapter, `EARS_ADAPTER=...` ([EARS.md](../../qwen4-35b-a3b-vision/docs/EARS.md)) | the same adapter and variable, unchanged |
 | launcher | `serve/serve-qwen4-vision.sh` | the same file, with `EXTRA_FILE` pointing at this recipe's flags |
 | effort-name fix | in its model and draft folders | in this model folder too |
 | KV pool, from the speed script | 936,175 tokens | 1,192,741 tokens |
 
-Image input, 4 streams, the 850k per-request limit, MTP with 4 draft tokens and the trimmed draft vocabulary,
-float32 state, nvfp4 KV, prefix caching and the KV offload are all the same. The vision recipe's
+Image input, 4 streams, MTP with 4 draft tokens and the trimmed draft vocabulary, float32 state, nvfp4 KV, prefix
+caching and the KV offload are all the same. The per-request limit differs: the vision recipe's seat drops to 700k
+with the audio encoder loaded, this one keeps 850k because its pool is larger. The vision recipe's
 [flag table](../../qwen4-35b-a3b-vision/docs/RECIPE.md#set-it-up) gives the reason for each.
 
 ## Serve it
@@ -150,9 +152,13 @@ the vision recipe's launcher from this recipe's folder:
 
 ```sh
 TB_MODES=/models/davidau-template/modes.json TB_CUSTOM_DIR=$PWD/serve/modes \
+  EARS_ADAPTER=/opt/b70/qwen4-ears/adapter \
   VENV=/opt/b70/vllm-qwen4 MODEL=/models/Qwen4-35B-A3B-Heavy-Deckard-int4 SERVED_NAME=qwen4-deckard \
   EXTRA_FILE=$PWD/serve/qwen4-deckard.extra sh ../qwen4-35b-a3b-vision/serve/serve-qwen4-vision.sh 8000
 ```
+
+Without an adapter, leave `EARS_ADAPTER` out and delete `"audio":16` and `--model-class-overrides ...` from the
+`.extra`.
 
 The launcher keys its compile cache on the flags file, so this seat and the vision seat do not share a stale
 cache. The flags are those of the seat we measured; this exact command has not itself been run, so check it.
