@@ -1,5 +1,8 @@
 # B70 vLLM Cookbook
 
+> **This book has moved.** It is now the [vLLM chapter](https://github.com/Treggat/B70-Inference-Cookbook/blob/main/vllm/README.md) of the [B70 Inference Cookbook](https://github.com/Treggat/B70-Inference-Cookbook), with its full history. This repository is archived: old links
+> keep working, but nothing here is updated.
+
 Recipes for serving LLMs on the **Intel Arc Pro B70 (32 GB)** with **vLLM 0.32 (XPU)**. Every recipe was run on
 the same box, two B70s with one model per card, and every number in it is ours. Each recipe is one folder with its
 page, patches, launcher, benchmarks and raw results.
